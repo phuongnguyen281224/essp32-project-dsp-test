@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-S3 DSP — Giải phẫu thư mục components/</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #edf1f6;
+      --ink: #111827;
+      --ink-soft: #475569;
+      --line: #d5dee9;
+      --line-strong: #aebdcc;
+      --hw: #0f766e;
+      --hw-soft: #e6f6f4;
+      --hw-border: #99d5cd;
+      --math: #1d4ed8;
+      --math-soft: #e8efff;
+      --math-border: #adc6ff;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --warn-border: #f3cc73;
+      --danger: #be123c;
+      --danger-soft: #ffe4e9;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(15, 118, 110, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    a {
+      color: var(--math);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--math);
+      outline-offset: 2px;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-size: 0.87em;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #0f172a;
+      overflow-wrap: break-word;
+    }
+
+    p {
+      max-width: 72ch;
+      margin: 0 0 12px;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    /* Shell layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Navigation Rail */
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--line-strong);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand-link {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--bg-canvas);
+      margin-bottom: 10px;
+    }
+
+    .brand-link:hover {
+      color: var(--math);
+      border-color: var(--math-border);
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      border-left: 3px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-muted);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: var(--hw-soft);
+      color: var(--hw);
+      border-left-color: var(--hw);
+      font-weight: 600;
+    }
+
+    .nav-sub {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-left: 1px dashed var(--line-strong);
+      margin-left: 12px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+
+    .nav-sub a {
+      font-size: 13px;
+      color: var(--ink-soft);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .nav-sub a:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .rail-summary {
+      margin-top: auto;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--bg-canvas);
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .rail-summary strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 28px 36px 72px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    /* Document Header */
+    .doc-header {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--hw);
+      border-radius: 8px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+    }
+
+    .doc-header h1 {
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      font-size: 15.5px;
+      color: var(--ink-soft);
+      max-width: 74ch;
+      margin-bottom: 16px;
+    }
+
+    .split-banner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pillar {
+      border-radius: 6px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+    }
+
+    .pillar.hw {
+      background: var(--hw-soft);
+      border-color: var(--hw-border);
+    }
+
+    .pillar.math {
+      background: var(--math-soft);
+      border-color: var(--math-border);
+    }
+
+    .pillar-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pillar.hw .pillar-title { color: var(--hw); }
+    .pillar.math .pillar-title { color: var(--math); }
+
+    .pillar-meta {
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      background: rgba(255,255,255,0.75);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .pillar p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    .section {
+      margin-top: 30px;
+      scroll-margin-top: 18px;
+    }
+
+    .section-head {
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .section-head h2 {
+      font-size: 21px;
+      margin-bottom: 4px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .panel + .panel {
+      margin-top: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* Callouts */
+    .note {
+      padding: 12px 15px;
+      border-radius: 6px;
+      border-left: 4px solid var(--math);
+      background: var(--math-soft);
+      font-size: 14px;
+      margin: 14px 0;
+    }
+
+    .note.hw {
+      border-left-color: var(--hw);
+      background: var(--hw-soft);
+    }
+
+    .note.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .note.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .note strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Architecture grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .svg-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .svg-caption {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 8px;
+    }
+
+    /* File Explorer Split View */
+    .explorer {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .explorer-tree {
+      background: #f8fafc;
+      border-right: 1px solid var(--line);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tree-group-label {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tree-group-label.hw {
+      color: var(--hw);
+      background: var(--hw-soft);
+    }
+
+    .tree-group-label.math {
+      color: var(--math);
+      background: var(--math-soft);
+    }
+
+    .tree-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .file-btn {
+      text-align: left;
+      font-family: var(--font-sans);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .file-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .file-btn[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--math);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+      font-weight: 600;
+    }
+
+    .file-btn.hw-item[aria-selected="true"] {
+      border-color: var(--hw);
+    }
+
+    .file-btn .fname {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .file-btn .flines {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .explorer-detail {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .detail-path {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .badge.hw {
+      background: var(--hw-soft);
+      border-color: var(--hw-border);
+      color: var(--hw);
+    }
+
+    .badge.math {
+      background: var(--math-soft);
+      border-color: var(--math-border);
+      color: var(--math);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 11px;
+      background: var(--bg-canvas);
+      font-size: 13px;
+    }
+
+    .meta-box .meta-k {
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+    }
+
+    .code-view {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 6px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 0;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 12px;
+    }
+
+    .ln {
+      color: #64748b;
+      user-select: none;
+      text-align: right;
+      min-width: 24px;
+      flex-shrink: 0;
+    }
+
+    .code-txt {
+      white-space: pre;
+    }
+
+    /* Reading Sequence */
+    .seq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .num-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #fff;
+      background: var(--hw);
+      flex-shrink: 0;
+    }
+
+    .stage-card.math .num-pill {
+      background: var(--math);
+    }
+
+    .stage-steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-steps li {
+      border-left: 2px solid var(--line-strong);
+      padding-left: 10px;
+      font-size: 13.5px;
+    }
+
+    .stage-steps button.jump-file {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .stage-steps button.jump-file:hover {
+      border-color: var(--math);
+      color: var(--math);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Function Reference & Interactive Labs */
+    .fn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .fn-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--hw);
+      border-radius: 7px;
+      padding: 14px 16px;
+    }
+
+    .fn-card.math {
+      border-left-color: var(--math);
+    }
+
+    .fn-sig {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-canvas);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .fn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .fn-col-title {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-bottom: 2px;
+    }
+
+    /* Lab containers */
+    .lab-box {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-top: 14px;
+    }
+
+    .lab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lab-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn.primary {
+      background: var(--hw);
+      border-color: var(--hw);
+      color: #ffffff;
+    }
+
+    .btn.primary-math {
+      background: var(--math);
+      border-color: var(--math);
+      color: #ffffff;
+    }
+
+    .btn.active {
+      background: var(--math-soft);
+      border-color: var(--math);
+      color: var(--math);
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--hw);
+    }
+
+    /* LED visualization */
+    .led-stage {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .board-chip {
+      background: #17202a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #334155;
+    }
+
+    .led-diode {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 3px solid #94a3b8;
+      background: rgb(20, 0, 0);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pipe-step {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      font-size: 13px;
+    }
+
+    .pipe-step.flash {
+      border-color: var(--hw);
+      background: var(--hw-soft);
+    }
+
+    /* RGB565 Bit Grid */
+    .rgb-lab-grid {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .bit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .bit-cell {
+      width: 28px;
+      padding: 4px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    .bit-r { background: #fee2e2; color: #991b1b; }
+    .bit-g { background: #dcfce7; color: #166534; }
+    .bit-b { background: #dbeafe; color: #1e40af; }
+
+    .endian-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .endian-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      font-size: 13px;
+    }
+
+    /* DMA timeline */
+    .dma-track {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lane {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lane-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .lane-bar {
+      position: relative;
+      height: 32px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .seg {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .seg.cpu { background: var(--math); }
+    .seg.dma { background: var(--hw); }
+    .seg.wait { background: #94a3b8; color: #0f172a; }
+    .seg.glitch { background: var(--danger); }
+
+    /* Filters Stepper */
+    .ring-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .ring-cell {
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 6px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-canvas);
+    }
+
+    .ring-cell.filled {
+      background: var(--math-soft);
+      border-color: var(--math-border);
+    }
+
+    .ring-cell.head {
+      outline: 2px solid var(--warn);
+      background: var(--warn-soft);
+      font-weight: 700;
+    }
+
+    .ring-idx {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+    }
+
+    .kalman-eq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .eq-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: var(--bg-canvas);
+      font-size: 12.5px;
+    }
+
+    .eq-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--math);
+      margin-top: 3px;
+    }
+
+    /* Self check */
+    details.hint-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+
+    details.hint-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    details.hint-box p {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Responsive */
+    .rail, .main, .panel, .lab-box, .fn-card, .stage-card, .svg-box, .table-wrap {
+      min-width: 0;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .rail {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line-strong);
+      }
+      .explorer {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .explorer-tree {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .seq-grid, .two-col, .fn-grid, .split-banner, .led-stage, .pipeline-steps, .rgb-lab-grid, .endian-compare, .kalman-eq-grid, .detail-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lane {
+        grid-template-columns: 84px minmax(0, 1fr);
+      }
+      .ring-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .main {
+        padding: 18px 14px 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Mục lục tài liệu">
+      <div>
+        <a class="brand-link" href="01-tong-quan-du-an.html">Bài 01: Tổng quan dự án</a>
+        <div class="brand-title">Giải phẫu thư mục <code>components/</code></div>
+        <div class="brand-sub">Kiến trúc dùng chung, thứ tự đọc 9 file, cơ chế thư viện và mục đích từng hàm.</div>
+      </div>
+
+      <nav class="nav-list">
+        <a class="nav-link active" href="#kien-truc">1. Thiết kế &amp; ranh giới hai tầng</a>
+        <a class="nav-link" href="#trinh-duyet-file">2. Trình duyệt 9 file thật</a>
+        <a class="nav-link" href="#thu-tu-doc">3. Nên đọc từ đâu trước?</a>
+        <a class="nav-link" href="#thu-vien">4. Các "file thư viện" làm gì?</a>
+        <a class="nav-link" href="#giai-phau-ham">5. Mục đích từng hàm &amp; Lab</a>
+        <div class="nav-sub">
+          <a href="#nhom-led">LED RGB: board_led_init / set</a>
+          <a href="#nhom-lcd">Màn hình: board_lcd_* &amp; DMA</a>
+          <a href="#nhom-filters">Bộ lọc C: moving_avg &amp; kalman</a>
+        </div>
+        <a class="nav-link" href="#tu-kiem-tra">6. Câu hỏi tự kiểm tra</a>
+      </nav>
+
+      <div class="rail-summary">
+        <strong>Tóm tắt quy mô</strong>
+        Thư mục <code>components/</code> chỉ có 9 file, tổng ~183 dòng cấu hình và code C. Đọc theo đúng 3 chặng ở mục 3 sẽ nắm trọn toàn bộ lớp dùng chung của dự án.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="doc-header">
+        <h1>Thư mục <code>components/</code>: Tầng dùng chung của ESP32-S3 DSP</h1>
+        <p class="lead">
+          Nếu thư mục <code>apps/</code> chứa 4 bài thực hành độc lập, thì <code>components/</code> là nơi gom toàn bộ phần dùng lại được: từ việc nháy con LED trên GPIO 48, đẩy 115.200 byte ảnh qua SPI DMA lên màn hình ST7789, cho đến thuật toán lọc nhiễu viết bằng C thuần.
+        </p>
+
+        <div class="split-banner">
+          <div class="pillar hw">
+            <div class="pillar-title">
+              <span>components/board</span>
+              <span class="pillar-meta">6 file, phụ thuộc ESP-IDF</span>
+            </div>
+            <p>Ôm trọn chi tiết phần cứng: số chân GPIO, RMT (LED), SPI2 + DMA + Semaphore (LCD), thư viện ngoài <code>espressif/led_strip</code>.</p>
+          </div>
+          <div class="pillar math">
+            <div class="pillar-title">
+              <span>components/dsp_filters</span>
+              <span class="pillar-meta">3 file, C thuần 100%</span>
+            </div>
+            <p>Chỉ chứa toán học: trung bình trượt 16 mẫu và Kalman 1 chiều. Không include bất kỳ header nào của ESP-IDF hay phần cứng.</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION 1 -->
+      <section class="section" id="kien-truc">
+        <div class="section-head">
+          <h2>1. Vì sao <code>components/</code> được thiết kế theo cấu trúc này?</h2>
+          <p>Ba nguyên tắc kiến trúc giúp code nhỏ gọn, dễ thay chân cắm và mang thuật toán đi nơi khác được.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="svg-box">
+            <svg viewBox="0 0 564 310" width="100%" role="img" aria-label="Sơ đồ phụ thuộc một chiều từ apps vào components">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="arrow-hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                </marker>
+                <marker id="arrow-math" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+              </defs>
+
+              <!-- Apps column -->
+              <rect x="14" y="16" width="142" height="52" rx="6" fill="#ffffff" stroke="#aebdcc" stroke-width="1.5"/>
+              <text x="85" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">01_fft</text>
+              <text x="85" y="56" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">dùng board_led</text>
+
+              <rect x="14" y="84" width="142" height="58" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="85" y="106" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#1d4ed8">02_temp_kalman</text>
+              <text x="85" y="124" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">dùng led + filters</text>
+
+              <rect x="14" y="158" width="142" height="52" rx="6" fill="#ffffff" stroke="#aebdcc" stroke-width="1.5"/>
+              <text x="85" y="180" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">03_lcd</text>
+              <text x="85" y="198" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">dùng board_lcd</text>
+
+              <rect x="14" y="226" width="142" height="52" rx="6" fill="#ffffff" stroke="#aebdcc" stroke-width="1.5"/>
+              <text x="85" y="248" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">04_sticker</text>
+              <text x="85" y="266" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">dùng DMA 2 đệm</text>
+
+              <!-- Components middle column -->
+              <rect x="206" y="24" width="150" height="84" rx="7" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="281" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1d4ed8">dsp_filters</text>
+              <text x="281" y="67" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#111827">Toán C thuần</text>
+              <text x="281" y="86" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">Test được ngay trên PC</text>
+
+              <rect x="206" y="150" width="150" height="120" rx="7" fill="#e6f6f4" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="281" y="175" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0f766e">board</text>
+              <text x="281" y="195" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#111827">include/ (mặt tiền .h)</text>
+              <line x1="220" y1="206" x2="342" y2="206" stroke="#99d5cd" stroke-dasharray="4 3"/>
+              <text x="281" y="226" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">board_led.c (GPIO 48)</text>
+              <text x="281" y="245" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#475569">board_lcd.c (SPI2 DMA)</text>
+
+              <!-- External libraries right column -->
+              <rect x="394" y="24" width="154" height="84" rx="7" fill="#ffffff" stroke="#d5dee9" stroke-dasharray="5 4"/>
+              <text x="471" y="58" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#475569">Không thư viện ngoài</text>
+              <text x="471" y="77" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#475569">Chỉ cần trình biên dịch C</text>
+
+              <rect x="394" y="140" width="154" height="58" rx="6" fill="#fef3c7" stroke="#f3cc73" stroke-width="1.5"/>
+              <text x="471" y="163" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#b45309">espressif/led_strip</text>
+              <text x="471" y="182" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#475569">Tải qua idf_component.yml</text>
+
+              <rect x="394" y="212" width="154" height="62" rx="6" fill="#edf1f6" stroke="#aebdcc" stroke-width="1.5"/>
+              <text x="471" y="234" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#111827">ESP-IDF Drivers</text>
+              <text x="471" y="253" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">esp_lcd, spi, gpio</text>
+
+              <!-- Arrows -->
+              <path d="M 156 105 L 204 72" stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#arrow-math)"/>
+              <path d="M 156 44 C 180 44, 178 165, 204 168" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arrow-hw)"/>
+              <path d="M 156 122 L 204 182" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arrow-hw)"/>
+              <path d="M 156 184 L 204 205" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arrow-hw)"/>
+              <path d="M 156 252 L 204 235" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arrow-hw)"/>
+
+              <path d="M 356 178 L 392 170" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+              <path d="M 356 232 L 392 242" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+            </svg>
+            <div class="svg-caption">
+              Mũi tên chỉ đi một chiều từ trái sang phải: <code>apps</code> gọi <code>components</code>, <code>components</code> không bao giờ biết bài <code>01..04</code> tồn tại.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">3 quyết định thiết kế nằm sau cấu trúc này</div>
+            <p>
+              <strong>1. Tách riêng "mặt tiền" <code>include/</code> và phần triển khai <code>.c</code>:</strong>
+              Mỗi component chỉ lộ ra file <code>.h</code> nằm trong thư mục <code>include/</code>. Mọi số chân GPIO (<code>48</code>, <code>17</code>, <code>16</code>, <code>15</code>, <code>7</code>, <code>6</code>), handle phần cứng (<code>s_led</code>, <code>s_panel</code>) và hàm ngắt (<code>on_frame_done</code>) đều bị giấu trong file <code>.c</code> bằng từ khóa <code>static</code> hoặc macro nội bộ.
+            </p>
+            <p>
+              <strong>2. Giữ "bức tường lửa" không phần cứng cho <code>dsp_filters/</code>:</strong>
+              Thuật toán lọc nhiệt độ hoàn toàn không dính tới cảm biến hay ESP-IDF. Vì vậy nếu sau này bạn gắn cảm biến ngoài (I2C, ADC) hoặc chuyển sang vi điều khiển khác, <code>filters.c</code> vẫn dùng lại nguyên vẹn.
+            </p>
+            <p>
+              <strong>3. Mối nối nằm ở <code>EXTRA_COMPONENT_DIRS</code>:</strong>
+              Mặc định ESP-IDF chỉ tìm component ngay trong từng <code>apps/NN_ten/components</code>. Nhờ dòng <code>set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../components")</code> trong <code>CMakeLists.txt</code> của mỗi app, cả 4 bài dùng chung một bản gốc duy nhất ở đây.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="section" id="trinh-duyet-file">
+        <div class="section-head">
+          <h2>2. Khám phá toàn bộ 9 file trong <code>components/</code></h2>
+          <p>Bấm vào từng file ở cây thư mục bên trái để đọc mã nguồn thật, mục đích thiết kế và những app nào đang gọi nó.</p>
+        </div>
+
+        <div class="explorer">
+          <div class="explorer-tree" role="tablist" aria-label="Danh sách 9 file trong components">
+            <div>
+              <div class="tree-group-label hw">
+                <span>components/board/</span>
+                <span>HAL phần cứng</span>
+              </div>
+              <div class="tree-btn-list">
+                <button class="file-btn hw-item" data-file="board_led_h" role="tab" aria-selected="true">
+                  <span class="fname">include/board_led.h</span>
+                  <span class="flines">7 dòng</span>
+                </button>
+                <button class="file-btn hw-item" data-file="board_led_c" role="tab" aria-selected="false">
+                  <span class="fname">board_led.c</span>
+                  <span class="flines">21 dòng</span>
+                </button>
+                <button class="file-btn hw-item" data-file="board_lcd_h" role="tab" aria-selected="false">
+                  <span class="fname">include/board_lcd.h</span>
+                  <span class="flines">25 dòng</span>
+                </button>
+                <button class="file-btn hw-item" data-file="board_lcd_c" role="tab" aria-selected="false">
+                  <span class="fname">board_lcd.c</span>
+                  <span class="flines">93 dòng</span>
+                </button>
+                <button class="file-btn hw-item" data-file="board_cmake" role="tab" aria-selected="false">
+                  <span class="fname">CMakeLists.txt</span>
+                  <span class="flines">2 dòng</span>
+                </button>
+                <button class="file-btn hw-item" data-file="board_yml" role="tab" aria-selected="false">
+                  <span class="fname">idf_component.yml</span>
+                  <span class="flines">2 dòng</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="tree-group-label math">
+                <span>components/dsp_filters/</span>
+                <span>Thuật toán C</span>
+              </div>
+              <div class="tree-btn-list">
+                <button class="file-btn" data-file="filters_h" role="tab" aria-selected="false">
+                  <span class="fname">include/filters.h</span>
+                  <span class="flines">24 dòng</span>
+                </button>
+                <button class="file-btn" data-file="filters_c" role="tab" aria-selected="false">
+                  <span class="fname">filters.c</span>
+                  <span class="flines">33 dòng</span>
+                </button>
+                <button class="file-btn" data-file="filters_cmake" role="tab" aria-selected="false">
+                  <span class="fname">CMakeLists.txt</span>
+                  <span class="flines">1 dòng</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="explorer-detail" id="explorer-panel" role="tabpanel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="section" id="thu-tu-doc">
+        <div class="section-head">
+          <h2>3. Nên bắt đầu đọc từ những file nào để hiểu?</h2>
+          <p>Không cần đọc theo bảng chữ cái. Hãy đi theo 3 chặng từ phần đơn giản nhất tới phần liên quan ngắt và DMA.</p>
+        </div>
+
+        <div class="seq-grid">
+          <div class="stage-card">
+            <div class="stage-num">
+              <span class="num-pill">1</span>
+              <span>Chặng 1: LED tối giản (5 phút)</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--ink-soft); margin:0;">
+              Mục tiêu: hiểu cách một component ESP-IDF được khai báo, giấu chân GPIO và mượn thư viện ngoài.
+            </p>
+            <ul class="stage-steps">
+              <li>
+                <strong>Bước 1:</strong> Mở <button class="jump-file" data-jump="board_led_h">board_led.h</button> (7 dòng). Chỉ có đúng 2 hàm công khai cho app gọi.
+              </li>
+              <li>
+                <strong>Bước 2:</strong> Liếc qua <button class="jump-file" data-jump="board_yml">idf_component.yml</button> và <button class="jump-file" data-jump="board_cmake">CMakeLists.txt</button> để thấy nơi khai báo <code>led_strip</code>.
+              </li>
+              <li>
+                <strong>Bước 3:</strong> Đọc <button class="jump-file" data-jump="board_led_c">board_led.c</button> (21 dòng). Đây là file driver nhỏ nhất dự án: làm quen <code>RGB_LED_GPIO 48</code>, biến <code>static s_led</code>, và <code>ESP_ERROR_CHECK</code>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="stage-card math">
+            <div class="stage-num">
+              <span class="num-pill">2</span>
+              <span>Chặng 2: Lõi toán C thuần (10 phút)</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--ink-soft); margin:0;">
+              Mục tiêu: hiểu cách giữ trạng thái giữa các lần lấy mẫu bằng con trỏ <code>struct</code> trong C thuần.
+            </p>
+            <ul class="stage-steps">
+              <li>
+                <strong>Bước 4:</strong> Xem <button class="jump-file" data-jump="filters_cmake">dsp_filters/CMakeLists.txt</button> (1 dòng). Thấy không có bất kỳ <code>PRIV_REQUIRES</code> nào.
+              </li>
+              <li>
+                <strong>Bước 5:</strong> Đọc <button class="jump-file" data-jump="filters_h">filters.h</button> (24 dòng). Nắm ý nghĩa từng trường trong <code>moving_avg_t</code> và <code>kalman_t</code>.
+              </li>
+              <li>
+                <strong>Bước 6:</strong> Đọc <button class="jump-file" data-jump="filters_c">filters.c</button> (33 dòng). Xem bộ đệm vòng, lý do cộng lại 16 số, và 4 bước toán Kalman.
+              </li>
+            </ul>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-num">
+              <span class="num-pill">3</span>
+              <span>Chặng 3: Màn hình SPI &amp; DMA (15 phút)</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--ink-soft); margin:0;">
+              Mục tiêu: hiểu ép màu RGB565 và cách dùng ngắt + Semaphore để không chặn CPU khi truyền ảnh.
+            </p>
+            <ul class="stage-steps">
+              <li>
+                <strong>Bước 7:</strong> Đọc <button class="jump-file" data-jump="board_lcd_h">board_lcd.h</button> (25 dòng). Chú ý hàm inline đổi màu + đảo byte, và phân biệt <code>start_frame</code> với <code>draw_frame</code>.
+              </li>
+              <li>
+                <strong>Bước 8:</strong> Đọc <button class="jump-file" data-jump="board_lcd_c">board_lcd.c</button> (93 dòng) theo 3 cụm: bảng chân GPIO, chuỗi khởi tạo <code>board_lcd_init()</code>, và cặp ISR <code>on_frame_done</code> – <code>wait_frame</code>.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="section" id="thu-vien">
+        <div class="section-head">
+          <h2>4. Các "file thư viện" trong đây là gì và kết nối ra sao?</h2>
+          <p>Bạn sẽ thấy xuất hiện file cấu hình <code>.yml</code>, <code>CMakeLists.txt</code> và nhiều dòng <code>#include</code>. Chúng thuộc 3 lớp hoàn toàn khác nhau.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhóm "thư viện"</th>
+                <th>File xuất hiện ở đâu</th>
+                <th>Cơ chế hoạt động &amp; ý nghĩa thật sự</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Gói tải từ ESP Component Registry</strong><br><span class="badge warn">idf_component.yml</span></td>
+                <td><code>components/board/idf_component.yml</code><br>Khai báo <code>espressif/led_strip: "^3.0.0"</code></td>
+                <td>
+                  Không phải code C mà là danh sách gói cần tải về (giống <code>package.json</code> hay <code>requirements.txt</code>). Khi bạn build app có dùng <code>board</code> (như <code>01_fft</code>), ESP-IDF Component Manager tự tải source của <code>led_strip</code> bản 3.x về <code>apps/&lt;app&gt;/managed_components/espressif__led_strip/</code>. Nhờ vậy <code>board_led.c</code> mới viết được <code>#include "led_strip.h"</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2. Component có sẵn trong ESP-IDF SDK</strong><br><span class="badge hw">CMakeLists.txt · PRIV_REQUIRES</span></td>
+                <td><code>components/board/CMakeLists.txt</code><br><code>PRIV_REQUIRES esp_lcd esp_driver_spi esp_driver_gpio</code></td>
+                <td>
+                  Liên kết các driver chuẩn nằm sẵn trong bộ công cụ <code>E:\esp\esp-idf\components\</code> vào riêng phần file <code>.c</code> của <code>board</code>. Dùng <code>PRIV_REQUIRES</code> (thay vì <code>REQUIRES</code>) giữ cho chi tiết SPI/GPIO chỉ nằm bên trong <code>board</code>, không làm bẩn giao diện của app.
+                  <br><em>Ghi chú nhỏ:</em> <code>esp_err.h</code> và <code>freertos/*</code> thuộc nhóm thành phần lõi luôn được ESP-IDF tự động nối sẵn, nên <code>board_lcd.h</code> vẫn dùng được kiểu <code>esp_err_t</code> mà không cần ghi lại trong <code>REQUIRES</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>3. Header C chuẩn &amp; Driver ngoại vi trong code</strong><br><span class="badge math">#include "..."</span></td>
+                <td>
+                  <code>&lt;stdint.h&gt;</code>, <code>esp_err.h</code>, <code>esp_check.h</code>, <code>driver/gpio.h</code>, <code>driver/spi_master.h</code>, <code>esp_lcd_*.h</code>, <code>freertos/semphr.h</code>
+                </td>
+                <td>
+                  Các header cung cấp kiểu số nguyên kích thước cố định (<code>uint16_t</code>, <code>uint32_t</code>), macro kiểm lỗi trả về (<code>ESP_RETURN_ON_ERROR</code>), cấu hình chân GPIO, bus SPI2 tốc độ cao kèm DMA, driver IC màn hình ST7789 và Binary Semaphore của FreeRTOS.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note hw">
+          <strong>Vì sao <code>dsp_filters/CMakeLists.txt</code> chỉ có đúng 1 dòng không cần <code>PRIV_REQUIRES</code>?</strong>
+          Trong <code>filters.h</code> và <code>filters.c</code>, tác giả chỉ dùng các kiểu cơ bản của C chuẩn (<code>float</code>, <code>int</code>) và mảng cấu trúc tĩnh — thậm chí chưa cần cả <code>&lt;math.h&gt;</code>. Do đó file build chỉ cần khai báo nguồn <code>filters.c</code> và thư mục <code>include</code>.
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="section" id="giai-phau-ham">
+        <div class="section-head">
+          <h2>5. Mục đích từng hàm trong <code>components/</code> &amp; Mô phỏng trực quan</h2>
+          <p>Đi sâu từ hai hàm LED bạn đang xem, sang bộ điều khiển màn hình ST7789 DMA, và kết thúc ở 3 hàm lọc tín hiệu.</p>
+        </div>
+
+        <!-- SUBSECTION 5A: LED -->
+        <h3 id="nhom-led" style="font-size:18px; margin-bottom:10px;">5.1. Nhóm LED RGB: <code>board_led.h</code> &amp; <code>board_led.c</code></h3>
+        <p>
+          Con LED gắn trên chân <code>GPIO 48</code> của board YD-ESP32-23 là <strong>LED RGB thông minh 1 dây dữ liệu</strong> (cùng họ WS2812/SK6812), không phải 3 bóng Đỏ–Lục–Lam nối ra 3 chân riêng. Để ra lệnh cho nó đổi màu, chip phải bắn ra một chuỗi xung rộng cỡ vài trăm nano-giây — chính xác hơn mức CPU tự <code>delay</code> bằng tay, nên ESP32-S3 giao việc này cho bộ ngoại vi <strong>RMT</strong> (Remote Control Transceiver).
+        </p>
+
+        <div class="fn-list">
+          <div class="fn-card">
+            <div class="fn-sig">void board_led_init(void);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Cấp phát và bật kênh phát xung phần cứng <strong>RMT</strong> ở độ phân giải <code>10 MHz</code> (1 tick = 100 ns) gắn vào <code>RGB_LED_GPIO</code> (chân <code>48</code>) cho <code>max_leds = 1</code> bóng, lưu handle vào biến nội bộ <code>s_led</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Vì sao chỉ gọi 1 lần?</div>
+                Việc xin cấp phát kênh DMA/RMT là khởi tạo tài nguyên phần cứng lúc bắt đầu <code>app_main()</code>. Gọi lại nhiều lần sẽ tốn tài nguyên hoặc đụng kênh đã cấp.
+              </div>
+              <div>
+                <div class="fn-col-title">Lưu ý kiểu trả về &amp; lỗi</div>
+                Trả về <code>void</code> và tự bọc <code>ESP_ERROR_CHECK(...)</code> bên trong <code>board_led.c</code>. Nếu chân GPIO hoặc kênh RMT gặp sự cố, chip sẽ in log lỗi và dừng/reset ngay tại đó.
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card">
+            <div class="fn-sig">void board_led_set(uint32_t red, uint32_t green, uint32_t blue);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Gửi giá trị cường độ 3 kênh màu (thường từ <code>0</code> tới <code>255</code>) xuống bóng LED số <code>0</code> và làm LED sáng đúng màu ngay lập tức.
+              </div>
+              <div>
+                <div class="fn-col-title">Tại sao bên trong gọi 2 hàm?</div>
+                <code>led_strip_set_pixel(s_led, 0, ...)</code> mới ghi màu vào <strong>bộ đệm RAM</strong> của thư viện; phải gọi thêm <code>led_strip_refresh(s_led)</code> thì RMT mới thực sự phát xung ra dây GPIO 48.
+              </div>
+              <div>
+                <div class="fn-col-title">App nào đang gọi?</div>
+                <code>01_fft</code> dùng để báo 3 tần số (Đỏ 440 Hz, Lục 1000 Hz, Lam 3000 Hz ở mức sáng dịu <code>LED_LEVEL = 20</code>); <code>02_temp_kalman</code> pha màu từ Lam → Đỏ theo nhiệt độ Kalman ở <code>LED_LEVEL = 30</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 1: LED Interactive -->
+        <div class="lab-box" id="lab-led">
+          <div class="lab-head">
+            <div class="lab-title">Mô phỏng thực tế: Lệnh <code>board_led_set(red, green, blue)</code> chạy ra sao?</div>
+            <div class="btn-row">
+              <button class="btn active" data-led="20,0,0">01_fft: 440 Hz</button>
+              <button class="btn" data-led="0,20,0">01_fft: 1000 Hz</button>
+              <button class="btn" data-led="0,0,20">01_fft: 3000 Hz</button>
+              <button class="btn" data-led="15,15,0">02_temp: Nóng +2°C</button>
+              <button class="btn" data-led="0,15,15">02_temp: Nguội -2°C</button>
+              <button class="btn" data-led="255,255,255">Thử 255 (rất chói)</button>
+            </div>
+          </div>
+
+          <div class="led-stage">
+            <div class="board-chip">
+              <div style="font-size:12px; font-family:var(--font-mono); color:#94a3b8;">GPIO 48 / RGB LED</div>
+              <div class="led-diode" id="led-diode"></div>
+              <div style="font-family:var(--font-mono); font-size:12px;" id="led-call-txt">board_led_set(20, 0, 0)</div>
+            </div>
+
+            <div>
+              <div class="slider-row">
+                <label for="sl-r"><code>red</code></label>
+                <input id="sl-r" type="range" min="0" max="255" value="20" />
+                <span class="mono" id="val-r">20</span>
+              </div>
+              <div class="slider-row">
+                <label for="sl-g"><code>green</code></label>
+                <input id="sl-g" type="range" min="0" max="255" value="0" />
+                <span class="mono" id="val-g">0</span>
+              </div>
+              <div class="slider-row">
+                <label for="sl-b"><code>blue</code></label>
+                <input id="sl-b" type="range" min="0" max="255" value="0" />
+                <span class="mono" id="val-b">0</span>
+              </div>
+
+              <div class="pipeline-steps" style="margin-top:10px;">
+                <div class="pipe-step" id="pipe-1">
+                  <strong>1. Ghi đệm RAM</strong><br>
+                  <code>led_strip_set_pixel(s_led, 0, <span id="pipe-rgb">20, 0, 0</span>)</code>
+                </div>
+                <div class="pipe-step" id="pipe-2">
+                  <strong>2. Kích hoạt truyền</strong><br>
+                  <code>led_strip_refresh(s_led)</code> gửi lệnh cho bộ phát xung RMT.
+                </div>
+                <div class="pipe-step" id="pipe-3">
+                  <strong>3. Xung 10 MHz ra GPIO 48</strong><br>
+                  Mỗi tick = 100 ns, tự định thời không làm bận CPU.
+                </div>
+              </div>
+              <p id="led-note" style="font-size:13px; color:var(--ink-soft); margin:8px 0 0;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBSECTION 5B: LCD -->
+        <h3 id="nhom-lcd" style="font-size:18px; margin:26px 0 10px;">5.2. Nhóm Màn hình ST7789 &amp; DMA: <code>board_lcd.h</code> &amp; <code>board_lcd.c</code></h3>
+        <p>
+          Một khung hình <code>240 × 240</code> pixel màu 16-bit nặng <code>115.200 byte</code> (~112.5 KB). Nếu CPU phải tự tay nhồi từng byte qua cổng SPI, nó sẽ bị trói hoàn toàn suốt 46 ms mỗi khung. Vì thế 5 hàm dưới đây tách rạch ròi bước <strong>chuẩn bị màu</strong>, <strong>khởi tạo bus SPI2 + DMA</strong> và <strong>đồng bộ hóa bằng Semaphore</strong>.
+        </p>
+
+        <div class="fn-list">
+          <div class="fn-card">
+            <div class="fn-sig">static inline uint16_t board_lcd_rgb(uint8_t red, uint8_t green, uint8_t blue);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Nén màu 24-bit (8-8-8) thành chuẩn 16-bit <strong>RGB565</strong> (5 bit Đỏ, 6 bit Lục, 5 bit Lam) rồi <strong>đảo vị trí 2 byte cao/thấp</strong> cho khớp thứ tự truyền SPI của màn ST7789.
+              </div>
+              <div>
+                <div class="fn-col-title">Vì sao là <code>static inline</code> ở file <code>.h</code>?</div>
+                Hàm này được gọi tới <code>57.600</code> lần cho mỗi khung hình trong vòng lặp vẽ pixel (<code>03_lcd</code>, <code>04_sticker</code>). Khai báo <code>inline</code> cho phép chèn thẳng vài phép toán dịch bit vào vòng lặp, bỏ qua chi phí gọi hàm.
+              </div>
+              <div>
+                <div class="fn-col-title">Vì sao xanh lá lấy 6 bit?</div>
+                Mắt người phân biệt sắc độ xanh lá tinh nhất, nên RGB565 chia 5-6-5: giữ 5 bit cao của <code>red</code> (<code>&amp; 0xF8</code>), 6 bit cao của <code>green</code> (<code>&amp; 0xFC</code>), và 5 bit cao của <code>blue</code> (<code>&gt;&gt; 3</code>).
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card">
+            <div class="fn-sig">esp_err_t board_lcd_init(void);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Dựng toàn bộ đường ống màn hình: tạo Semaphore <code>s_frame_done</code>, cấu hình chân đèn nền GPIO 6, mở bus <code>SPI2_HOST</code> tốc độ <code>20 MHz</code> dùng DMA, gắn driver ST7789 ở <strong>SPI mode 3</strong> (vì module không có chân CS), bật đảo màu IPS và bật hiển thị.
+              </div>
+              <div>
+                <div class="fn-col-title">Chi tiết dây &amp; phần cứng cần nhớ</div>
+                Chân trong code: SCL 17, SDA 16, RES 15, DC 7, BLK 6. Theo <code>CLAUDE.md</code>, thực tế trên board dây <code>BLK</code> đang nối vào <code>3V3</code> nên đèn nền luôn sáng dù code vẫn kéo GPIO 6 lên 1.
+              </div>
+              <div>
+                <div class="fn-col-title">Quy ước báo lỗi</div>
+                Khác với <code>board_led</code>, mọi hàm <code>board_lcd_*</code> trả về <code>esp_err_t</code> dùng <code>ESP_RETURN_ON_ERROR</code> để app tự xử lý bằng <code>ESP_ERROR_CHECK(...)</code>.
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card">
+            <div class="fn-sig">esp_err_t board_lcd_start_frame(const uint16_t *frame); &nbsp;/&nbsp; esp_err_t board_lcd_wait_frame(void);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích cặp hàm bất đồng bộ</div>
+                <code>start_frame</code> phát lệnh cho DMA gửi khung <code>240×240</code> và <strong>trả về ngay</strong>; <code>wait_frame</code> đưa task vào trạng thái ngủ chờ đến khi ngắt <code>on_frame_done()</code> nhả Semaphore <code>s_frame_done</code> (timeout <code>500 ms</code>).
+              </div>
+              <div>
+                <div class="fn-col-title">Tại sao cần chia làm 2 bước?</div>
+                Để CPU làm việc khác <strong>song song</strong> lúc DMA đang bận chuyển dữ liệu qua SPI. Trong <code>04_sticker</code>, khi DMA gửi bộ đệm <code>frames[0]</code>, CPU vẽ sẵn khung kế tiếp vào <code>frames[1]</code>, đẩy FPS từ ~12 lên ~21 khung/giây.
+              </div>
+              <div>
+                <div class="fn-col-title">Ràng buộc bắt buộc</div>
+                Con trỏ <code>frame</code> phải cấp phát trong RAM nội hỗ trợ DMA (<code>MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL</code>), và tuyệt đối <strong>không được ghi đè</strong> vùng đệm đang gửi trước khi <code>wait_frame()</code> xong.
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card">
+            <div class="fn-sig">esp_err_t board_lcd_draw_frame(const uint16_t *frame);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Hàm tiện ích <strong>đồng bộ (blocking)</strong>: gộp luôn <code>board_lcd_start_frame(frame)</code> rồi chờ luôn <code>board_lcd_wait_frame()</code> trước khi quay về app.
+              </div>
+              <div>
+                <div class="fn-col-title">Khi nào nên dùng?</div>
+                Khi vẽ ảnh tĩnh hoặc cần đo chính xác thời gian truyền SPI một khung (như <code>03_lcd</code> đo đạt <code>46000..60000 us</code> ở 20 MHz) mà chỉ muốn cấp phát 1 bộ đệm 115.200 byte cho tiết kiệm RAM.
+              </div>
+              <div>
+                <div class="fn-col-title">Hàm nội bộ đi kèm (ISR)</div>
+                <code>static bool on_frame_done(...)</code> là callback ngắt do ESP-IDF tự gọi khi bit cuối rời SPI; nó gọi <code>xSemaphoreGiveFromISR(s_frame_done, ...)</code> để đánh thức task đang chờ.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 2: RGB565 & DMA -->
+        <div class="lab-box" id="lab-lcd">
+          <div class="lab-head">
+            <div class="lab-title">Mô phỏng 1: Bên trong hàm <code>board_lcd_rgb(r, g, b)</code> &amp; đảo byte Endian</div>
+            <div class="btn-row">
+              <button class="btn active" data-rgb="255,0,0">Đỏ thuần (255,0,0)</button>
+              <button class="btn" data-rgb="0,255,0">Lục thuần (0,255,0)</button>
+              <button class="btn" data-rgb="0,0,255">Lam thuần (0,0,255)</button>
+              <button class="btn" data-rgb="0,255,255">Cyan (0,255,255)</button>
+              <button class="btn" data-rgb="255,140,40">Cam mèo (255,140,40)</button>
+            </div>
+          </div>
+
+          <div class="rgb-lab-grid">
+            <div>
+              <div id="swatch-box" style="height:88px; border-radius:6px; border:1px solid var(--line-strong); background:rgb(255,0,0);"></div>
+              <div class="mono" style="font-size:12px; margin-top:6px;" id="swatch-rgb">RGB888(255, 0, 0)</div>
+            </div>
+            <div>
+              <div style="font-size:13.5px;">
+                <strong>16 bit RGB565 trước khi đảo:</strong> <code id="rgb565-hex">0xF800</code>
+                <span style="color:var(--ink-soft);">(5 bit Đỏ, 6 bit Lục, 5 bit Lam)</span>
+              </div>
+              <div class="bit-strip" id="bit-strip"></div>
+
+              <div class="endian-compare">
+                <div class="endian-box">
+                  <strong>Nếu không đảo byte (ESP32-S3 Little-Endian):</strong><br>
+                  Byte gửi đi trước = <code id="no-swap-b0">0x00</code> (byte thấp), Byte sau = <code id="no-swap-b1">0xF8</code>.<br>
+                  <span style="color:var(--danger);">ST7789 đọc ngược thứ tự bit nên hiển thị sai màu hoàn toàn!</span>
+                </div>
+                <div class="endian-box" style="background:var(--hw-soft); border-color:var(--hw-border);">
+                  <strong>Sau khi <code>board_lcd_rgb</code> trả về <code>(c &gt;&gt; 8) | (c &lt;&lt; 8)</code>:</strong><br>
+                  Giá trị lưu trong RAM: <code id="swapped-hex">0x00F8</code> &rarr; Byte 0 trên SPI = <code id="swap-b0">0xF8</code>, Byte 1 = <code id="swap-b1">0x00</code>.<br>
+                  <span style="color:var(--hw);">ST7789 nhận đúng byte cao trước, lên chuẩn màu.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--line); margin:18px 0;">
+
+          <div class="lab-head" style="border-bottom:none; margin-bottom:6px; padding-bottom:0;">
+            <div class="lab-title">Mô phỏng 2: So sánh <code>draw_frame</code> (1 đệm) vs <code>start_frame + wait_frame</code> (2 đệm)</div>
+            <div class="btn-row">
+              <button class="btn active" data-dma="seq">draw_frame() — 03_lcd</button>
+              <button class="btn" data-dma="dbl">start_frame + wait_frame — 04_sticker</button>
+              <button class="btn" data-dma="race">Bỏ quên wait_frame() (lỗi xé hình)</button>
+            </div>
+          </div>
+
+          <div class="dma-track" id="dma-track"></div>
+          <p id="dma-explain" style="font-size:13.5px; color:var(--ink-soft); margin:10px 0 0;"></p>
+        </div>
+
+        <!-- SUBSECTION 5C: DSP FILTERS -->
+        <h3 id="nhom-filters" style="font-size:18px; margin:26px 0 10px;">5.3. Nhóm Bộ lọc thuần C: <code>filters.h</code> &amp; <code>filters.c</code></h3>
+        <p>
+          Đây là trung tâm DSP đầu tiên của dự án. Điểm học quan trọng nhất ở C nhúng không chỉ là công thức toán, mà là <strong>cách hàm nhận con trỏ <code>*f</code></strong> để nhiều bộ lọc chạy song song mà không đụng biến toàn cục, và cách <strong>tránh trôi sai số số thực</strong> khi chạy liên tục hàng ngày.
+        </p>
+
+        <div class="fn-list">
+          <div class="fn-card math">
+            <div class="fn-sig">float moving_avg_update(moving_avg_t *f, float z);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Nạp 1 mẫu đo mới <code>z</code> vào cửa sổ trượt dài tối đa <code>MOVING_AVG_SIZE = 16</code> mẫu gần nhất theo kiểu bộ đệm vòng (ghi đè mẫu cũ nhất khi đầy) và trả về trung bình cộng <code>f-&gt;sum / f-&gt;count</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Mẹo kỹ thuật chống drift float</div>
+                Khi đủ 16 mẫu, code <strong>cộng lại cả mảng 16 phần tử từ đầu</strong> thay vì viết <code>sum = sum - old + z</code>. Vì cộng trừ dấu phẩy động liên tục lâu ngày sẽ làm tích tụ sai số làm tròn, khiến <code>sum</code> bị lệch khỏi tổng thật.
+              </div>
+              <div>
+                <div class="fn-col-title">Đặc tính lọc</div>
+                Làm mượt nhiễu trắng tốt, nhưng luôn có <strong>độ trễ pha</strong> khi tín hiệu đổi đột ngột vì phải đợi các mẫu cũ trôi hết khỏi cửa sổ 16 mẫu.
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card math">
+            <div class="fn-sig">void kalman_init(kalman_t *f, float x0, float q, float r);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Đặt trạng thái ban đầu cho bộ lọc Kalman 1 chiều: ước lượng đầu tiên <code>x = x0</code>, độ bất định khởi đầu <code>p = r</code>, phương sai nhiễu quá trình <code>q</code> (tín hiệu thật tự trôi cỡ nào mỗi mẫu) và phương sai nhiễu đo <code>r</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Ý nghĩa tham số <code>q</code> và <code>r</code></div>
+                <code>02_temp_kalman</code> đo trực tiếp <code>r</code> trong lúc hiệu chuẩn 64 mẫu tĩnh, sau đó đặt <code>q = Q_OVER_R * r</code> với <code>Q_OVER_R = 0.0157f</code> để hệ số K hội tụ quanh ~<code>0.118</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Vì sao <code>p</code> khởi tạo bằng <code>r</code>?</div>
+                Khi chưa lọc mẫu nào mà lấy mẫu/trung bình đầu làm <code>x0</code>, sai số kỳ vọng của điểm xuất phát đó chính bằng phương sai nhiễu đo <code>r</code>.
+              </div>
+            </div>
+          </div>
+
+          <div class="fn-card math">
+            <div class="fn-sig">float kalman_update(kalman_t *f, float z);</div>
+            <div class="fn-grid">
+              <div>
+                <div class="fn-col-title">Mục đích chính</div>
+                Hòa trộn tối ưu giữa dự đoán cũ <code>f-&gt;x</code> và phép đo mới <code>z</code> qua 4 bước: (1) tăng bất định <code>p += q</code>, (2) tính trọng số <code>k = p / (p + r)</code>, (3) sửa ước lượng <code>x += k * (z - x)</code>, (4) thu hẹp bất định <code>p *= (1 - k)</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Vì sao chỉ tốn vài biến?</div>
+                Khác với trung bình trượt phải lưu mảng <code>16</code> phần tử (IIR vs FIR), Kalman chỉ cần nhớ đúng <strong>5 số float</strong> mà vẫn nén được thông tin toàn bộ quá khứ vào <code>x</code> và <code>p</code>.
+              </div>
+              <div>
+                <div class="fn-col-title">Chủ ý giải thích của <code>k</code></div>
+                <code>k</code> gần <code>0</code> = nhiễu đo quá lớn, hãy tin dự đoán; <code>k</code> gần <code>1</code> = hãy tin phép đo mới vì dự đoán kém chắc chắn hoặc tín hiệu biến động nhanh.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 3: Interactive Filters Stepper -->
+        <div class="lab-box" id="lab-filters">
+          <div class="lab-head">
+            <div class="lab-title">Mô phỏng từng bước: Theo dõi bên trong <code>moving_avg_t</code> và <code>kalman_t</code></div>
+            <div class="btn-row">
+              <button class="btn active" id="preset-book">Bài Bước 2: [10, 20, 30]</button>
+              <button class="btn" id="preset-step">Nhảy bậc + nhiễu (20 mẫu)</button>
+              <button class="btn primary-math" id="btn-step-next">Nạp 1 mẫu tiếp</button>
+              <button class="btn" id="btn-step-all">Chạy hết chuỗi</button>
+              <button class="btn" id="btn-step-reset">Đặt lại</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
+            <label for="custom-z" style="font-size:13.5px;"><strong>Hoặc nạp tay 1 mẫu <code>z</code>:</strong></label>
+            <input id="custom-z" type="number" step="0.5" value="25" style="width:92px; padding:5px 8px; border:1px solid var(--line-strong); border-radius:5px; font-family:var(--font-mono);" />
+            <button class="btn" id="btn-push-z">Gọi update(..., z)</button>
+            <span class="mono" style="font-size:13px; color:var(--ink-soft);" id="filter-seq-status">Bước 0/3 (Chuỗi [10, 20, 30])</span>
+          </div>
+
+          <div class="two-col">
+            <div class="panel" style="padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong><code>moving_avg_t f</code> (<code>MOVING_AVG_SIZE = 16</code>)</strong>
+                <span class="badge math" id="ma-branch-badge">Nhánh: chưa đầy (count &lt; 16)</span>
+              </div>
+              <div style="font-size:13px; color:var(--ink-soft); margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">
+                <span><code>count = <span id="ma-count">0</span></code></span>
+                <span><code>next = <span id="ma-next">0</span></code></span>
+                <span><code>sum = <span id="ma-sum">0.00</span></code></span>
+                <strong style="color:var(--math);">Kết quả = <span id="ma-out">—</span></strong>
+              </div>
+              <div class="ring-grid" id="ring-grid"></div>
+              <div id="ma-branch-explain" style="font-size:12.5px; color:var(--ink-soft);"></div>
+            </div>
+
+            <div class="panel" style="padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong><code>kalman_t f</code> (<code>q = 0.0157·r</code>)</strong>
+                <span class="mono" style="font-size:12px; color:var(--ink-soft);" id="kal-init-info">x0 = 0, r = 0.25</span>
+              </div>
+              <div class="kalman-eq-grid">
+                <div class="eq-box">
+                  1. <code>p += q</code>
+                  <div class="eq-val" id="kal-p-pred">—</div>
+                </div>
+                <div class="eq-box">
+                  2. <code>k = p/(p+r)</code>
+                  <div class="eq-val" id="kal-k">—</div>
+                </div>
+                <div class="eq-box">
+                  3. <code>x += k*(z-x)</code>
+                  <div class="eq-val" id="kal-x">—</div>
+                </div>
+                <div class="eq-box">
+                  4. <code>p *= (1-k)</code>
+                  <div class="eq-val" id="kal-p-post">—</div>
+                </div>
+              </div>
+              <canvas id="filter-chart" width="460" height="170" style="width:100%; height:auto; margin-top:12px; border:1px solid var(--line); border-radius:6px; background:#fff;"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="section" id="tu-kiem-tra">
+        <div class="section-head">
+          <h2>6. Câu hỏi tự kiểm tra để chắc chắn hiểu "vì sao"</h2>
+          <p>Theo nguyên tắc học của dự án (<code>docs/05-huong-dan-cho-ai.md</code>): bạn thử tự trả lời trước khi mở gợi ý.</p>
+        </div>
+
+        <div class="panel">
+          <p><strong>Câu 1 (Kiến trúc &amp; thư viện):</strong> Nếu ngày mai bạn đổi dây chân <code>SDA</code> của màn hình từ <code>GPIO 16</code> sang <code>GPIO 11</code>, bạn phải sửa bao nhiêu file trong <code>apps/</code>? Vì sao?</p>
+          <details class="hint-box">
+            <summary>Gợi ý định hướng (không đưa ngay bước làm chi tiết)</summary>
+            <p>Hãy xem ranh giới đóng gói giữa <code>include/board_lcd.h</code> (thứ các app <code>#include</code>) và file <code>board_lcd.c</code>, cùng quy tắc số 4 trong <code>docs/05-huong-dan-cho-ai.md</code>.</p>
+          </details>
+        </div>
+
+        <div class="panel">
+          <p><strong>Câu 2 (C &amp; trạng thái):</strong> Tại sao <code>kalman_update(kalman_t *f, float z)</code> và <code>moving_avg_update(moving_avg_t *f, float z)</code> bắt buộc nhận <em>con trỏ</em> <code>*f</code> chứ không truyền theo giá trị <code>kalman_t f</code>?</p>
+          <details class="hint-box">
+            <summary>Gợi ý định hướng</summary>
+            <p>Nghĩ xem trong C, khi truyền bản sao (pass-by-value) vào hàm, những thay đổi lên <code>f.x</code>, <code>f.p</code> hay <code>f.next</code> sau khi hàm trả về có còn tồn tại ở nơi gọi không? Hãy xem thêm câu Tự kiểm tra của Bước 0 trong <code>docs/02-lo-trinh-hoc.md</code>.</p>
+          </details>
+        </div>
+
+        <div class="panel">
+          <p><strong>Câu 3 (Nhúng &amp; DMA):</strong> Vì sao comment ở <code>board_lcd.h</code> dòng 20 cảnh báo: <em>"Không sửa bộ đệm tới khi <code>board_lcd_wait_frame()</code> xong"</em>? Bạn có thể thử mô phỏng tình huống lỗi ngay ở Mô phỏng 2 phía trên.</p>
+          <details class="hint-box">
+            <summary>Gợi ý định hướng</summary>
+            <p><code>board_lcd_start_frame(frame)</code> không chép mảng <code>frame</code> sang chỗ khác trước khi gửi — bộ DMA đọc thẳng từ chính địa chỉ RAM đó trong lúc CPU vẫn đang chạy tiếp!</p>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. File Explorer Data — trích dẫn chính xác 9 file trong components/ */
+      var FILES = {
+        board_led_h: {
+          path: "components/board/include/board_led.h",
+          group: "board (Public API)",
+          groupClass: "hw",
+          role: "Mặt tiền công khai của LED RGB. Bất kỳ app nào muốn đổi màu LED chỉ cần #include file này.",
+          usedBy: "apps/01_fft/main/main.c, apps/02_temp_kalman/main/main.c",
+          deps: "<stdint.h> (C chuẩn)",
+          lines: [
+            "#pragma once",
+            "",
+            "#include <stdint.h>",
+            "",
+            "// LED RGB tích hợp trên board. Gọi board_led_init() một lần trước khi đặt màu.",
+            "void board_led_init(void);",
+            "void board_led_set(uint32_t red, uint32_t green, uint32_t blue);"
+          ]
+        },
+        board_led_c: {
+          path: "components/board/board_led.c",
+          group: "board (Driver LED)",
+          groupClass: "hw",
+          role: "Triển khai điều khiển 1 bóng LED RGB trên GPIO 48 qua ngoại vi RMT 10 MHz của ESP32-S3.",
+          usedBy: "Được biên dịch khi app require component board",
+          deps: "board_led.h, esp_err.h, led_strip.h (từ idf_component.yml)",
+          lines: [
+            "#include \"board_led.h\"",
+            "",
+            "#include \"esp_err.h\"",
+            "#include \"led_strip.h\"",
+            "",
+            "#define RGB_LED_GPIO 48",
+            "",
+            "static led_strip_handle_t s_led;",
+            "",
+            "void board_led_init(void)",
+            "{",
+            "    const led_strip_config_t strip_config = {.strip_gpio_num = RGB_LED_GPIO, .max_leds = 1};",
+            "    const led_strip_rmt_config_t rmt_config = {.resolution_hz = 10 * 1000 * 1000};",
+            "    ESP_ERROR_CHECK(led_strip_new_rmt_device(&strip_config, &rmt_config, &s_led));",
+            "}",
+            "",
+            "void board_led_set(uint32_t red, uint32_t green, uint32_t blue)",
+            "{",
+            "    ESP_ERROR_CHECK(led_strip_set_pixel(s_led, 0, red, green, blue));",
+            "    ESP_ERROR_CHECK(led_strip_refresh(s_led));",
+            "}"
+          ]
+        },
+        board_lcd_h: {
+          path: "components/board/include/board_lcd.h",
+          group: "board (Public API)",
+          groupClass: "hw",
+          role: "Định nghĩa kích thước 240x240, hàm inline nén RGB565 + đảo byte, và 4 hàm gửi khung hình DMA.",
+          usedBy: "apps/03_lcd/main/main.c, apps/04_sticker/main/main.c & sticker.c",
+          deps: "<stdint.h>, esp_err.h",
+          lines: [
+            "#pragma once",
+            "",
+            "#include <stdint.h>",
+            "",
+            "#include \"esp_err.h\"",
+            "",
+            "#define BOARD_LCD_WIDTH 240",
+            "#define BOARD_LCD_HEIGHT 240",
+            "",
+            "// Đổi màu 8 bit mỗi kênh sang RGB565, đảo byte vì ST7789 nhận byte cao trước.",
+            "static inline uint16_t board_lcd_rgb(uint8_t red, uint8_t green, uint8_t blue)",
+            "{",
+            "    const uint16_t color = (uint16_t)(((red & 0xF8) << 8) | ((green & 0xFC) << 3) | (blue >> 3));",
+            "    return (uint16_t)((color >> 8) | (color << 8));",
+            "}",
+            "",
+            "// Khởi tạo SPI2, ST7789 và đèn nền. Gọi một lần.",
+            "esp_err_t board_lcd_init(void);",
+            "",
+            "// Bắt đầu gửi cả khung 240x240 rồi trả về ngay. Không sửa bộ đệm tới khi board_lcd_wait_frame() xong.",
+            "esp_err_t board_lcd_start_frame(const uint16_t *frame);",
+            "esp_err_t board_lcd_wait_frame(void);",
+            "",
+            "// Vẽ cả khung 240x240 và chờ DMA xong. Bộ đệm phải nằm trong RAM dùng được DMA.",
+            "esp_err_t board_lcd_draw_frame(const uint16_t *frame);"
+          ]
+        },
+        board_lcd_c: {
+          path: "components/board/board_lcd.c",
+          group: "board (Driver LCD SPI DMA)",
+          groupClass: "hw",
+          role: "Giữ bảng chân GPIO màn hình, khởi tạo SPI2 mode 3 @ 20 MHz, ST7789 IPS, và ISR/Semaphore báo DMA xong.",
+          usedBy: "Ẩn sau include/board_lcd.h — app không thấy GPIO hay biến static ở đây",
+          deps: "driver/gpio.h, driver/spi_master.h, esp_check.h, esp_lcd_panel_*, freertos/semphr.h",
+          lines: [
+            "#include \"board_lcd.h\"",
+            "",
+            "#include \"driver/gpio.h\"",
+            "#include \"driver/spi_master.h\"",
+            "#include \"esp_check.h\"",
+            "#include \"esp_lcd_panel_io.h\"",
+            "#include \"esp_lcd_panel_ops.h\"",
+            "#include \"esp_lcd_panel_st7789.h\"",
+            "#include \"freertos/FreeRTOS.h\"",
+            "#include \"freertos/semphr.h\"",
+            "",
+            "#define LCD_SCL_GPIO 17",
+            "#define LCD_SDA_GPIO 16",
+            "#define LCD_RES_GPIO 15",
+            "#define LCD_DC_GPIO 7",
+            "#define LCD_BLK_GPIO 6",
+            "#define LCD_SPI_HOST SPI2_HOST",
+            "#define LCD_CLOCK_HZ (20 * 1000 * 1000)",
+            "#define FRAME_TIMEOUT_MS 500",
+            "",
+            "static const char *TAG = \"board_lcd\";",
+            "static esp_lcd_panel_handle_t s_panel;",
+            "static SemaphoreHandle_t s_frame_done;",
+            "",
+            "static bool on_frame_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *event, void *context)",
+            "{",
+            "    BaseType_t has_woken = pdFALSE;",
+            "    xSemaphoreGiveFromISR(s_frame_done, &has_woken);",
+            "    return has_woken == pdTRUE;",
+            "}",
+            "",
+            "esp_err_t board_lcd_init(void)",
+            "{",
+            "    s_frame_done = xSemaphoreCreateBinary();",
+            "    ESP_RETURN_ON_FALSE(s_frame_done, ESP_ERR_NO_MEM, TAG, \"semaphore\");",
+            "",
+            "    const gpio_config_t backlight = {.pin_bit_mask = 1ULL << LCD_BLK_GPIO, .mode = GPIO_MODE_OUTPUT};",
+            "    ESP_RETURN_ON_ERROR(gpio_config(&backlight), TAG, \"blk\");",
+            "    ESP_RETURN_ON_ERROR(gpio_set_level(LCD_BLK_GPIO, 0), TAG, \"blk\");",
+            "",
+            "    const spi_bus_config_t bus = {",
+            "        .sclk_io_num = LCD_SCL_GPIO,",
+            "        .mosi_io_num = LCD_SDA_GPIO,",
+            "        .miso_io_num = -1,",
+            "        .quadwp_io_num = -1,",
+            "        .quadhd_io_num = -1,",
+            "        .max_transfer_sz = BOARD_LCD_WIDTH * BOARD_LCD_HEIGHT * sizeof(uint16_t),",
+            "    };",
+            "    ESP_RETURN_ON_ERROR(spi_bus_initialize(LCD_SPI_HOST, &bus, SPI_DMA_CH_AUTO), TAG, \"spi\");",
+            "",
+            "    // Module không có chân CS nên phải dùng SPI mode 3 (SCL nghỉ ở mức cao).",
+            "    const esp_lcd_panel_io_spi_config_t io_config = {",
+            "        .cs_gpio_num = -1,",
+            "        .dc_gpio_num = LCD_DC_GPIO,",
+            "        .spi_mode = 3,",
+            "        .pclk_hz = LCD_CLOCK_HZ,",
+            "        .trans_queue_depth = 10,",
+            "        .on_color_trans_done = on_frame_done,",
+            "        .lcd_cmd_bits = 8,",
+            "        .lcd_param_bits = 8,",
+            "    };",
+            "    esp_lcd_panel_io_handle_t io;",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_SPI_HOST, &io_config, &io), TAG, \"io\");",
+            "",
+            "    const esp_lcd_panel_dev_config_t panel_config = {",
+            "        .reset_gpio_num = LCD_RES_GPIO,",
+            "        .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,",
+            "        .bits_per_pixel = 16,",
+            "    };",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_new_panel_st7789(io, &panel_config, &s_panel), TAG, \"panel\");",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, \"reset\");",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, \"init\");",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel, true), TAG, \"invert\"); // tấm IPS cần đảo màu",
+            "    ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel, true), TAG, \"on\");",
+            "    return gpio_set_level(LCD_BLK_GPIO, 1);",
+            "}",
+            "",
+            "esp_err_t board_lcd_start_frame(const uint16_t *frame)",
+            "{",
+            "    return esp_lcd_panel_draw_bitmap(s_panel, 0, 0, BOARD_LCD_WIDTH, BOARD_LCD_HEIGHT, frame);",
+            "}",
+            "",
+            "esp_err_t board_lcd_wait_frame(void)",
+            "{",
+            "    const bool is_done = xSemaphoreTake(s_frame_done, pdMS_TO_TICKS(FRAME_TIMEOUT_MS)) == pdTRUE;",
+            "    return is_done ? ESP_OK : ESP_ERR_TIMEOUT;",
+            "}",
+            "",
+            "esp_err_t board_lcd_draw_frame(const uint16_t *frame)",
+            "{",
+            "    ESP_RETURN_ON_ERROR(board_lcd_start_frame(frame), TAG, \"draw\");",
+            "    return board_lcd_wait_frame();",
+            "}"
+          ]
+        },
+        board_cmake: {
+          path: "components/board/CMakeLists.txt",
+          group: "board (Build Manifest)",
+          groupClass: "hw",
+          role: "Đăng ký component board với hệ thống build CMake của ESP-IDF và nối driver SPI/GPIO/LCD ở mức nội bộ.",
+          usedBy: "CMake đọc tự động qua EXTRA_COMPONENT_DIRS",
+          deps: "esp_lcd, esp_driver_spi, esp_driver_gpio (PRIV_REQUIRES)",
+          lines: [
+            "idf_component_register(SRCS \"board_led.c\" \"board_lcd.c\" INCLUDE_DIRS \"include\"",
+            "                       PRIV_REQUIRES esp_lcd esp_driver_spi esp_driver_gpio)"
+          ]
+        },
+        board_yml: {
+          path: "components/board/idf_component.yml",
+          group: "board (Gói tải ngoài)",
+          groupClass: "warn",
+          role: "Khai báo phụ thuộc thư viện led_strip từ ESP Component Registry để nạp vào managed_components của từng app.",
+          usedBy: "ESP-IDF Component Manager khi configure/build app",
+          deps: "espressif/led_strip ^3.0.0",
+          lines: [
+            "dependencies:",
+            "  espressif/led_strip: \"^3.0.0\""
+          ]
+        },
+        filters_h: {
+          path: "components/dsp_filters/include/filters.h",
+          group: "dsp_filters (Public API)",
+          groupClass: "math",
+          role: "Định nghĩa struct lưu trạng thái bộ lọc (moving_avg_t, kalman_t) và khai báo 3 hàm lọc thuần C.",
+          usedBy: "apps/02_temp_kalman/main/main.c",
+          deps: "Không #include thêm bất kỳ file nào",
+          lines: [
+            "#pragma once",
+            "",
+            "#define MOVING_AVG_SIZE 16",
+            "",
+            "// Trung bình trượt: nhớ N mẫu gần nhất, kết quả là trung bình cộng của chúng.",
+            "typedef struct {",
+            "    float samples[MOVING_AVG_SIZE];",
+            "    float sum;",
+            "    int next;",
+            "    int count;",
+            "} moving_avg_t;",
+            "",
+            "// Kalman một chiều, mô hình \"nhiệt độ gần như không đổi giữa hai mẫu\".",
+            "typedef struct {",
+            "    float x; // ước lượng hiện tại",
+            "    float p; // độ bất định của ước lượng (phương sai)",
+            "    float q; // tín hiệu thật trôi bao nhiêu mỗi mẫu (phương sai)",
+            "    float r; // nhiễu phép đo (phương sai)",
+            "    float k; // hệ số Kalman vừa dùng: 0 = tin dự đoán, 1 = tin phép đo",
+            "} kalman_t;",
+            "",
+            "float moving_avg_update(moving_avg_t *f, float z);",
+            "void kalman_init(kalman_t *f, float x0, float q, float r);",
+            "float kalman_update(kalman_t *f, float z);"
+          ]
+        },
+        filters_c: {
+          path: "components/dsp_filters/filters.c",
+          group: "dsp_filters (Thuật toán C)",
+          groupClass: "math",
+          role: "Triển khai bộ lọc trung bình trượt 16 mẫu (chống trôi float) và bộ lọc Kalman 1 chiều.",
+          usedBy: "apps/02_temp_kalman (và sẵn sàng cho bài mới hoặc unit test trên PC)",
+          deps: "Chỉ #include \"filters.h\"",
+          lines: [
+            "#include \"filters.h\"",
+            "",
+            "float moving_avg_update(moving_avg_t *f, float z)",
+            "{",
+            "    if (f->count == MOVING_AVG_SIZE) {",
+            "        f->samples[f->next] = z;",
+            "        // Cộng lại từ đầu để sai số làm tròn float không tích lũy.",
+            "        f->sum = 0.0f;",
+            "        for (int i = 0; i < MOVING_AVG_SIZE; i++) {",
+            "            f->sum += f->samples[i];",
+            "        }",
+            "    } else {",
+            "        f->samples[f->next] = z;",
+            "        f->sum += z;",
+            "        f->count++;",
+            "    }",
+            "    f->next = (f->next + 1) % MOVING_AVG_SIZE;",
+            "    return f->sum / f->count;",
+            "}",
+            "",
+            "void kalman_init(kalman_t *f, float x0, float q, float r)",
+            "{",
+            "    *f = (kalman_t){.x = x0, .p = r, .q = q, .r = r};",
+            "}",
+            "",
+            "float kalman_update(kalman_t *f, float z)",
+            "{",
+            "    f->p += f->q;                  // dự đoán: càng lâu càng kém chắc chắn",
+            "    f->k = f->p / (f->p + f->r);   // cân giữa dự đoán và phép đo",
+            "    f->x += f->k * (z - f->x);     // sửa theo sai lệch",
+            "    f->p *= 1.0f - f->k;           // sau khi đo thì chắc chắn hơn",
+            "    return f->x;",
+            "}"
+          ]
+        },
+        filters_cmake: {
+          path: "components/dsp_filters/CMakeLists.txt",
+          group: "dsp_filters (Build Manifest)",
+          groupClass: "math",
+          role: "Đăng ký dsp_filters với ESP-IDF — không hề cần REQUIRES hay PRIV_REQUIRES.",
+          usedBy: "CMake đọc tự động qua EXTRA_COMPONENT_DIRS",
+          deps: "Không có (0 phụ thuộc)",
+          lines: [
+            "idf_component_register(SRCS \"filters.c\" INCLUDE_DIRS \"include\")"
+          ]
+        }
+      };
+
+      var explorerPanel = document.getElementById("explorer-panel");
+      var fileBtns = document.querySelectorAll(".file-btn");
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderFileDetail(key) {
+        var f = FILES[key];
+        if (!f) return;
+
+        fileBtns.forEach(function (btn) {
+          btn.setAttribute("aria-selected", btn.dataset.file === key ? "true" : "false");
+        });
+
+        var codeHtml = f.lines.map(function (line, i) {
+          return '<div class="code-line"><span class="ln">' + (i + 1) +
+            '</span><span class="code-txt">' + (line.length ? escapeHtml(line) : " ") + "</span></div>";
+        }).join("");
+
+        explorerPanel.innerHTML =
+          '<div class="detail-header">' +
+            '<div>' +
+              '<div class="detail-path">' + escapeHtml(f.path) + '</div>' +
+              '<div style="font-size:13.5px; color:var(--ink-soft); margin-top:4px;">' + escapeHtml(f.role) + '</div>' +
+            '</div>' +
+            '<span class="badge ' + f.groupClass + '">' + escapeHtml(f.group) + '</span>' +
+          '</div>' +
+          '<div class="detail-meta-grid">' +
+            '<div class="meta-box"><div class="meta-k">Ai đang dùng?</div>' + escapeHtml(f.usedBy) + '</div>' +
+            '<div class="meta-box"><div class="meta-k">Phụ thuộc / Include</div>' + escapeHtml(f.deps) + '</div>' +
+          '</div>' +
+          '<pre class="code-view" aria-label="Mã nguồn ' + escapeHtml(f.path) + '">' + codeHtml + '</pre>';
+      }
+
+      fileBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderFileDetail(btn.dataset.file);
+        });
+      });
+
+      document.querySelectorAll("button.jump-file").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderFileDetail(btn.dataset.jump);
+          document.getElementById("trinh-duyet-file").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      renderFileDetail("board_led_h");
+
+      /* 2. Lab 1: LED RGB Interactive */
+      var slR = document.getElementById("sl-r");
+      var slG = document.getElementById("sl-g");
+      var slB = document.getElementById("sl-b");
+      var valR = document.getElementById("val-r");
+      var valG = document.getElementById("val-g");
+      var valB = document.getElementById("val-b");
+      var ledDiode = document.getElementById("led-diode");
+      var ledCallTxt = document.getElementById("led-call-txt");
+      var pipeRgb = document.getElementById("pipe-rgb");
+      var ledNote = document.getElementById("led-note");
+      var ledPresetBtns = document.querySelectorAll("[data-led]");
+
+      function updateLedView(r, g, b) {
+        valR.textContent = r;
+        valG.textContent = g;
+        valB.textContent = b;
+        ledCallTxt.textContent = "board_led_set(" + r + ", " + g + ", " + b + ")";
+        pipeRgb.textContent = r + ", " + g + ", " + b;
+
+        // Phóng đại độ sáng hiển thị trên màn hình LCD của bạn nhưng phân biệt rõ mức 20 với 255
+        var maxCh = Math.max(r, g, b);
+        var scale = maxCh > 0 && maxCh <= 35 ? 4.2 : 1;
+        var dr = Math.min(255, Math.round(r * scale));
+        var dg = Math.min(255, Math.round(g * scale));
+        var db = Math.min(255, Math.round(b * scale));
+        ledDiode.style.background = "rgb(" + dr + ", " + dg + ", " + db + ")";
+        var glowPx = maxCh === 0 ? 0 : (maxCh > 100 ? 28 : 14);
+        ledDiode.style.boxShadow = glowPx ? ("0 0 " + glowPx + "px rgba(" + dr + "," + dg + "," + db + ",0.9)") : "none";
+
+        if (maxCh === 0) {
+          ledNote.textContent = "Tắt LED hoàn toàn (0, 0, 0).";
+        } else if (maxCh <= 35) {
+          ledNote.textContent = "Đúng thực tế dự án: 01_fft dùng LED_LEVEL = 20 và 02_temp_kalman dùng LED_LEVEL = 30 để LED trên bàn học dịu mắt (tránh chói khi chạy mức 255).";
+        } else {
+          ledNote.textContent = "Cường độ cao (" + maxCh + "/255): ngoài board thật WS2812 sẽ rất chói và ăn dòng lớn hơn nhiều so với mức 20–30.";
+        }
+      }
+
+      [slR, slG, slB].forEach(function (sl) {
+        sl.addEventListener("input", function () {
+          ledPresetBtns.forEach(function (b) { b.classList.remove("active"); });
+          updateLedView(Number(slR.value), Number(slG.value), Number(slB.value));
+        });
+      });
+
+      ledPresetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          ledPresetBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var parts = btn.dataset.led.split(",").map(Number);
+          slR.value = parts[0];
+          slG.value = parts[1];
+          slB.value = parts[2];
+          updateLedView(parts[0], parts[1], parts[2]);
+        });
+      });
+      updateLedView(20, 0, 0);
+
+      /* 3. Lab 2: RGB565 Bit-Packer & DMA Handshake */
+      var rgbBtns = document.querySelectorAll("[data-rgb]");
+      var swatchBox = document.getElementById("swatch-box");
+      var swatchRgb = document.getElementById("swatch-rgb");
+      var rgb565Hex = document.getElementById("rgb565-hex");
+      var bitStrip = document.getElementById("bit-strip");
+      var noSwapB0 = document.getElementById("no-swap-b0");
+      var noSwapB1 = document.getElementById("no-swap-b1");
+      var swappedHex = document.getElementById("swapped-hex");
+      var swapB0 = document.getElementById("swap-b0");
+      var swapB1 = document.getElementById("swap-b1");
+
+      function hex2(v) {
+        return "0x" + v.toString(16).toUpperCase().padStart(2, "0");
+      }
+
+      function hex4(v) {
+        return "0x" + v.toString(16).toUpperCase().padStart(4, "0");
+      }
+
+      function renderRgb565(r, g, b) {
+        swatchBox.style.background = "rgb(" + r + "," + g + "," + b + ")";
+        swatchRgb.textContent = "RGB888(" + r + ", " + g + ", " + b + ")";
+
+        // Công thức chính xác dòng 13-14 của components/board/include/board_lcd.h
+        var color = (((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)) & 0xFFFF;
+        var swapped = ((color >> 8) | (color << 8)) & 0xFFFF;
+        var hiByte = (color >> 8) & 0xFF;
+        var loByte = color & 0xFF;
+
+        rgb565Hex.textContent = hex4(color);
+        noSwapB0.textContent = hex2(loByte);
+        noSwapB1.textContent = hex2(hiByte);
+        swappedHex.textContent = hex4(swapped);
+        swapB0.textContent = hex2(hiByte);
+        swapB1.textContent = hex2(loByte);
+
+        var bitsHtml = "";
+        for (var bit = 15; bit >= 0; bit--) {
+          var val = (color >> bit) & 1;
+          var cls = bit >= 11 ? "bit-r" : (bit >= 5 ? "bit-g" : "bit-b");
+          var chName = bit >= 11 ? "R" : (bit >= 5 ? "G" : "B");
+          bitsHtml += '<div class="bit-cell ' + cls + '" title="Bit ' + bit + ' (' + chName + ')">' +
+            '<div style="font-size:10px;opacity:0.75;">' + chName + bit + '</div><strong>' + val + "</strong></div>";
+        }
+        bitStrip.innerHTML = bitsHtml;
+      }
+
+      rgbBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          rgbBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var p = btn.dataset.rgb.split(",").map(Number);
+          renderRgb565(p[0], p[1], p[2]);
+        });
+      });
+      renderRgb565(255, 0, 0);
+
+      // DMA Timeline Visualizer (scaled cleanly in % of 180 ms window)
+      var dmaBtns = document.querySelectorAll("[data-dma]");
+      var dmaTrack = document.getElementById("dma-track");
+      var dmaExplain = document.getElementById("dma-explain");
+
+      function segHtml(leftPct, widthPct, cls, label) {
+        return '<div class="seg ' + cls + '" style="left:' + leftPct + '%;width:' + widthPct + '%;">' + label + "</div>";
+      }
+
+      function renderDma(mode) {
+        var maxMs = 175;
+        function pct(ms) { return (ms / maxMs * 100).toFixed(2); }
+
+        if (mode === "seq") {
+          dmaTrack.innerHTML =
+            '<div class="lane"><div class="lane-label">CPU (app)</div><div class="lane-bar">' +
+              segHtml(pct(0), pct(37), "cpu", "Vẽ #1 (37ms)") +
+              segHtml(pct(37), pct(46), "wait", "Ngủ chờ wait_frame") +
+              segHtml(pct(83), pct(37), "cpu", "Vẽ #2 (37ms)") +
+              segHtml(pct(120), pct(46), "wait", "Ngủ chờ wait_frame") +
+            '</div></div>' +
+            '<div class="lane"><div class="lane-label">SPI2 DMA</div><div class="lane-bar">' +
+              segHtml(pct(37), pct(46), "dma", "Gửi #1 qua SPI (46ms)") +
+              segHtml(pct(120), pct(46), "dma", "Gửi #2 qua SPI (46ms)") +
+            '</div></div>';
+          dmaExplain.textContent = "Chế độ board_lcd_draw_frame() (03_lcd): CPU vẽ xong rồi đứng chờ toàn bộ 46 ms cho tới khi DMA hoàn tất mới vẽ tiếp -> tổng ~83 ms/khung (~12 FPS). Tiết kiệm được 115.200 byte RAM vì chỉ cần 1 bộ đệm.";
+        } else if (mode === "dbl") {
+          dmaTrack.innerHTML =
+            '<div class="lane"><div class="lane-label">CPU (app)</div><div class="lane-bar">' +
+              segHtml(pct(0), pct(37), "cpu", "Vẽ #1 -> Đệm A") +
+              segHtml(pct(37), pct(37), "cpu", "Vẽ #2 -> Đệm B") +
+              segHtml(pct(74), pct(9), "wait", "wait") +
+              segHtml(pct(83), pct(37), "cpu", "Vẽ #3 -> Đệm A") +
+              segHtml(pct(120), pct(9), "wait", "wait") +
+              segHtml(pct(129), pct(37), "cpu", "Vẽ #4 -> Đệm B") +
+            '</div></div>' +
+            '<div class="lane"><div class="lane-label">SPI2 DMA</div><div class="lane-bar">' +
+              segHtml(pct(37), pct(46), "dma", "Gửi Đệm A (#1)") +
+              segHtml(pct(83), pct(46), "dma", "Gửi Đệm B (#2)") +
+              segHtml(pct(129), pct(44), "dma", "Gửi Đệm A (#3)") +
+            '</div></div>';
+          dmaExplain.textContent = "Chế độ start_frame() + wait_frame() (04_sticker): khi DMA đang gửi Đệm A (46 ms), CPU vẽ sẵn khung kế tiếp vào Đệm B (37 ms) rồi chỉ ngủ chờ 9 ms còn dư -> tổng thời gian mỗi khung giảm xuống 46 ms (~21.7 FPS)!";
+        } else {
+          dmaTrack.innerHTML =
+            '<div class="lane"><div class="lane-label">CPU (app)</div><div class="lane-bar">' +
+              segHtml(pct(0), pct(37), "cpu", "Vẽ #1 -> Đệm") +
+              segHtml(pct(37), pct(37), "glitch", "Sửa Đệm khi chưa wait!") +
+              segHtml(pct(74), pct(37), "glitch", "Đua bộ nhớ") +
+            '</div></div>' +
+            '<div class="lane"><div class="lane-label">SPI2 DMA</div><div class="lane-bar">' +
+              segHtml(pct(37), pct(46), "glitch", "Đọc lẫn nửa cũ + nửa mới -> Xé hình!") +
+            '</div></div>';
+          dmaExplain.textContent = "Lỗi kinh điển nếu quên gọi board_lcd_wait_frame() hoặc chỉ dùng 1 bộ đệm với start_frame(): phần trên màn hình nhận dữ liệu khung #1, phần dưới nhận dữ liệu CPU đang ghi đè của khung #2.";
+        }
+      }
+
+      dmaBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          dmaBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderDma(btn.dataset.dma);
+        });
+      });
+      renderDma("seq");
+
+      /* 4. Lab 3: Pure C moving_avg + kalman Stepper */
+      var MOVING_AVG_SIZE = 16;
+      var Q_OVER_R = 0.0157;
+
+      var PRESET_BOOK = [10, 20, 30];
+      var PRESET_STEP = [
+        25.1, 24.6, 25.4, 24.8, 25.2, 24.7, 25.3, 24.9, 25.0, 24.5,
+        30.2, 29.7, 30.4, 29.8, 30.1, 29.6, 30.5, 29.9, 30.3, 30.0
+      ];
+
+      var state = null;
+      var activePreset = "book";
+      var queue = [];
+      var cursor = 0;
+
+      var elPresetBook = document.getElementById("preset-book");
+      var elPresetStep = document.getElementById("preset-step");
+      var elBtnNext = document.getElementById("btn-step-next");
+      var elBtnAll = document.getElementById("btn-step-all");
+      var elBtnReset = document.getElementById("btn-step-reset");
+      var elCustomZ = document.getElementById("custom-z");
+      var elBtnPushZ = document.getElementById("btn-push-z");
+      var elSeqStatus = document.getElementById("filter-seq-status");
+
+      var elMaBadge = document.getElementById("ma-branch-badge");
+      var elMaCount = document.getElementById("ma-count");
+      var elMaNext = document.getElementById("ma-next");
+      var elMaSum = document.getElementById("ma-sum");
+      var elMaOut = document.getElementById("ma-out");
+      var elRingGrid = document.getElementById("ring-grid");
+      var elMaExplain = document.getElementById("ma-branch-explain");
+
+      var elKalInfo = document.getElementById("kal-init-info");
+      var elKalPPred = document.getElementById("kal-p-pred");
+      var elKalK = document.getElementById("kal-k");
+      var elKalX = document.getElementById("kal-x");
+      var elKalPPost = document.getElementById("kal-p-post");
+      var chartCanvas = document.getElementById("filter-chart");
+
+      function resetFilterLab(presetName) {
+        activePreset = presetName;
+        elPresetBook.classList.toggle("active", presetName === "book");
+        elPresetStep.classList.toggle("active", presetName === "step");
+        queue = presetName === "book" ? PRESET_BOOK.slice() : PRESET_STEP.slice();
+        cursor = 0;
+
+        var r = presetName === "book" ? 1.0 : 0.25;
+        var x0 = presetName === "book" ? 0.0 : 25.0;
+        var q = Q_OVER_R * r;
+
+        state = {
+          ma: {
+            samples: new Array(MOVING_AVG_SIZE).fill(0),
+            sum: 0,
+            next: 0,
+            count: 0,
+            lastOut: null,
+            recomputed: false
+          },
+          kal: {
+            x: x0,
+            p: r,
+            q: q,
+            r: r,
+            k: 0,
+            pPred: null
+          },
+          history: []
+        };
+        elKalInfo.textContent = "x0=" + x0.toFixed(1) + ", r=" + r.toFixed(2) + ", q=" + q.toFixed(4);
+        renderFilterState();
+      }
+
+      function pushSample(z) {
+        var ma = state.ma;
+        // Khớp nguyên văn filters.c dòng 3-19
+        if (ma.count === MOVING_AVG_SIZE) {
+          ma.samples[ma.next] = z;
+          ma.sum = 0;
+          for (var i = 0; i < MOVING_AVG_SIZE; i++) {
+            ma.sum += ma.samples[i];
+          }
+          ma.recomputed = true;
+        } else {
+          ma.samples[ma.next] = z;
+          ma.sum += z;
+          ma.count++;
+          ma.recomputed = false;
+        }
+        ma.next = (ma.next + 1) % MOVING_AVG_SIZE;
+        ma.lastOut = ma.sum / ma.count;
+
+        // Khớp nguyên văn filters.c dòng 26-33
+        var kal = state.kal;
+        kal.p += kal.q;
+        kal.pPred = kal.p;
+        kal.k = kal.p / (kal.p + kal.r);
+        kal.x += kal.k * (z - kal.x);
+        kal.p *= (1.0 - kal.k);
+
+        state.history.push({ z: z, ma: ma.lastOut, kal: kal.x });
+      }
+
+      function renderFilterState() {
+        var ma = state.ma;
+        var kal = state.kal;
+
+        var label = activePreset === "book" ? "Chuỗi Bước 2 [10, 20, 30]" : "Nhảy bậc 25->30°C (20 mẫu)";
+        elSeqStatus.textContent = "Đã nạp " + state.history.length + " mẫu | " + label + " (" + cursor + "/" + queue.length + ")";
+
+        elMaCount.textContent = ma.count;
+        elMaNext.textContent = ma.next;
+        elMaSum.textContent = ma.sum.toFixed(2);
+        elMaOut.textContent = ma.lastOut === null ? "—" : ma.lastOut.toFixed(2);
+
+        if (ma.recomputed) {
+          elMaBadge.textContent = "Nhánh: Đầy 16 mẫu (cộng lại từ đầu!)";
+          elMaBadge.className = "badge warn";
+          elMaExplain.textContent = "count == 16: vừa ghi đè ô cũ nhất và chạy vòng for cộng lại cả 16 phần tử để triệt tiêu sai số cộng dồn float.";
+        } else {
+          elMaBadge.textContent = "Nhánh: Chưa đầy (count < 16)";
+          elMaBadge.className = "badge math";
+          elMaExplain.textContent = ma.count === 0
+            ? "Bộ đệm còn rỗng. Bấm 'Nạp 1 mẫu tiếp' để xem moving_avg_update() điền từng ô và dịch con trỏ next."
+            : "count < 16: chỉ cộng thêm z vào sum và tăng count (chia cho count chứ không chia 16 ngay lúc đầu).";
+        }
+
+        var cells = "";
+        for (var i = 0; i < MOVING_AVG_SIZE; i++) {
+          var isFilled = i < ma.count;
+          var isNext = i === ma.next;
+          var cls = "ring-cell" + (isFilled ? " filled" : "") + (isNext ? " head" : "");
+          cells += '<div class="' + cls + '">' +
+            '<span class="ring-idx">[' + i + ']' + (isNext ? ' next' : '') + '</span>' +
+            (isFilled || (ma.count === MOVING_AVG_SIZE) ? ma.samples[i].toFixed(1) : "·") +
+            "</div>";
+        }
+        elRingGrid.innerHTML = cells;
+
+        if (kal.pPred === null) {
+          elKalPPred.textContent = "—";
+          elKalK.textContent = "—";
+          elKalX.textContent = kal.x.toFixed(2);
+          elKalPPost.textContent = kal.p.toFixed(3);
+        } else {
+          elKalPPred.textContent = kal.pPred.toFixed(4);
+          elKalK.textContent = kal.k.toFixed(3);
+          elKalX.textContent = kal.x.toFixed(2);
+          elKalPPost.textContent = kal.p.toFixed(4);
+        }
+
+        drawChart();
+      }
+
+      function drawChart() {
+        var ctx = chartCanvas.getContext("2d");
+        var w = chartCanvas.width;
+        var h = chartCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        var hist = state.history;
+        if (!hist.length) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "13px IBM Plex Sans, sans-serif";
+          ctx.fillText("Chưa có dữ liệu. Bấm 'Nạp 1 mẫu tiếp' hoặc 'Chạy hết chuỗi'.", 18, 86);
+          return;
+        }
+
+        var vals = [];
+        hist.forEach(function (pt) { vals.push(pt.z, pt.ma, pt.kal); });
+        var minV = Math.min.apply(null, vals) - 1;
+        var maxV = Math.max.apply(null, vals) + 1;
+        if (maxV - minV < 2) { maxV += 1; minV -= 1; }
+
+        var padL = 36, padR = 14, padT = 18, padB = 22;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        var n = Math.max(hist.length, 2);
+
+        function px(idx) {
+          return padL + (hist.length === 1 ? plotW * 0.5 : (idx / (n - 1)) * plotW);
+        }
+        function py(v) {
+          return padT + (1 - (v - minV) / (maxV - minV)) * plotH;
+        }
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        for (var g = 0; g <= 2; g++) {
+          var y = padT + (g / 2) * plotH;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          var vLbl = maxV - (g / 2) * (maxV - minV);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "11px IBM Plex Mono, monospace";
+          ctx.fillText(vLbl.toFixed(0), 6, y + 4);
+        }
+
+        function drawSeries(key, color, width, dotOnly) {
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          if (!dotOnly && hist.length > 1) {
+            ctx.beginPath();
+            hist.forEach(function (pt, i) {
+              var x = px(i), y = py(pt[key]);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          }
+          hist.forEach(function (pt, i) {
+            ctx.beginPath();
+            ctx.arc(px(i), py(pt[key]), dotOnly ? 3 : 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        drawSeries("z", "#94a3b8", 1.2, true);
+        drawSeries("ma", "#0f766e", 2.2, false);
+        drawSeries("kal", "#1d4ed8", 2.2, false);
+
+        // Chú thích góc trên
+        ctx.font = "11.5px IBM Plex Sans, sans-serif";
+        ctx.fillStyle = "#64748b"; ctx.fillText("● Thô (z)", padL, 12);
+        ctx.fillStyle = "#0f766e"; ctx.fillText("━ Trung bình trượt", padL + 72, 12);
+        ctx.fillStyle = "#1d4ed8"; ctx.fillText("━ Kalman", padL + 195, 12);
+      }
+
+      elPresetBook.addEventListener("click", function () { resetFilterLab("book"); });
+      elPresetStep.addEventListener("click", function () { resetFilterLab("step"); });
+      elBtnReset.addEventListener("click", function () { resetFilterLab(activePreset); });
+
+      elBtnNext.addEventListener("click", function () {
+        if (cursor < queue.length) {
+          pushSample(queue[cursor++]);
+          renderFilterState();
+        }
+      });
+
+      elBtnAll.addEventListener("click", function () {
+        while (cursor < queue.length) {
+          pushSample(queue[cursor++]);
+        }
+        renderFilterState();
+      });
+
+      elBtnPushZ.addEventListener("click", function () {
+        var z = Number(elCustomZ.value);
+        if (!Number.isFinite(z)) return;
+        pushSample(z);
+        renderFilterState();
+      });
+
+      resetFilterLab("book");
+
+      /* 5. Sidebar Active Highlight on Scroll */
+      var navLinks = document.querySelectorAll(".nav-link");
+      var sections = document.querySelectorAll("section.section");
+      if ("IntersectionObserver" in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.id;
+              navLinks.forEach(function (lnk) {
+                lnk.classList.toggle("active", lnk.getAttribute("href") === "#" + id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(function (sec) { obs.observe(sec); });
+      }
+    })();
+  </script>
+</body>
+</html>

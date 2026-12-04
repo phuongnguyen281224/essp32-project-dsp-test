@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-S3 DSP — Hồ sơ tìm hiểu dự án &amp; đối chiếu tài liệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --ink: #141c26;
+      --muted: #516072;
+      --line: #d7e0ea;
+      --line-strong: #b6c4d4;
+      --cobalt: #1d4ed8;
+      --cobalt-soft: #e8efff;
+      --teal: #0f766e;
+      --teal-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --crimson: #be123c;
+      --crimson-soft: #ffe4e9;
+      --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #16263d;
+      overflow-wrap: anywhere;
+    }
+
+    /* Layout shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar navigation */
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 24px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-link {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-left: 2px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .rail-link:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .rail-link.active {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border-left-color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .hw-summary {
+      margin-top: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+
+    .hw-summary-title {
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .hw-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      border-top: 1px dashed var(--line);
+    }
+
+    .hw-kv:first-of-type {
+      border-top: none;
+    }
+
+    .hw-k { color: var(--muted); white-space: nowrap; }
+    .hw-v { font-family: var(--font-mono); font-weight: 500; color: var(--ink); text-align: right; white-space: nowrap; }
+
+    /* Main content area */
+    .main {
+      max-width: 1080px;
+      width: 100%;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 36px 40px 80px;
+    }
+
+    /* Hero header: engineering datasheet header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--cobalt);
+      padding: 28px 30px 26px;
+      margin-bottom: 32px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .badge.pass {
+      background: var(--teal-soft);
+      border-color: #99d5ce;
+      color: var(--teal);
+    }
+
+    .badge.note {
+      background: var(--amber-soft);
+      border-color: #f3d179;
+      color: var(--amber);
+    }
+
+    .badge.info {
+      background: var(--cobalt-soft);
+      border-color: #bfd3ff;
+      color: var(--cobalt);
+    }
+
+    .badge.warn {
+      background: var(--crimson-soft);
+      border-color: #f5b3c2;
+      color: var(--crimson);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      margin-top: 22px;
+      padding-top: 18px;
+      gap: 16px;
+    }
+
+    .spec-item-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .spec-item-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 40px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .prose {
+      max-width: 74ch;
+      margin: 0 0 16px;
+    }
+
+    /* Grids & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 20px 22px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .asym-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Chronological timeline strip */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tl-step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--line-strong);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .tl-step.recent {
+      border-top-color: var(--cobalt);
+    }
+
+    .tl-step.latest {
+      border-top-color: var(--teal);
+    }
+
+    .tl-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .tl-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin: 0 0 4px;
+    }
+
+    .tl-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Comparison / Audit blocks */
+    .callout {
+      border-left: 3px solid var(--cobalt);
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .callout.teal { border-left-color: var(--teal); }
+    .callout.amber { border-left-color: var(--amber); }
+
+    .callout-title {
+      font-weight: 600;
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--paper);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Interactive Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      padding: 6px 8px 0;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--cobalt);
+      font-weight: 600;
+      border-color: var(--line);
+      margin-bottom: -1px;
+      padding-bottom: 10px;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 20px 22px;
+      background: var(--surface);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Lab controls */
+    .lab-frame {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 180px;
+    }
+
+    .ctrl label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl input[type="range"] {
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 11px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    canvas.plot {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* SVG interactive diagram */
+    .svg-box {
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .svg-node:hover rect {
+      stroke: var(--cobalt);
+      stroke-width: 2;
+    }
+
+    .svg-node.selected rect {
+      stroke: var(--cobalt);
+      stroke-width: 2.5;
+      fill: #eff5ff;
+    }
+
+    .inspector-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+    }
+
+    .inspector-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    /* Apps list */
+    .app-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .app-row + .app-row {
+      margin-top: 12px;
+    }
+
+    .app-id {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    .app-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Commands block */
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #141c26;
+      color: #e6edf6;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .cmd-item + .cmd-item {
+      margin-top: 8px;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 4px 10px;
+      background: #253344;
+      color: #e6edf6;
+      border: 1px solid #3c4f66;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #314359;
+    }
+
+    /* Learning checklist & quiz */
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+    }
+
+    .step-item + .step-item {
+      margin-top: 10px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-header input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .quiz-details {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 13.5px;
+    }
+
+    .quiz-details summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--cobalt);
+    }
+
+    .quiz-answer {
+      margin-top: 6px;
+      color: var(--ink);
+      background: var(--paper);
+      padding: 8px 12px;
+      border-left: 2px solid var(--teal);
+    }
+
+    /* Pipeline bar for 04_sticker */
+    .timeline-row {
+      margin-bottom: 14px;
+    }
+
+    .timeline-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 5px;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 36px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .bar-seg {
+      position: absolute;
+      height: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 16px;
+      padding: 0 6px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bar-cpu { background: var(--cobalt); top: 2px; }
+    .bar-dma { background: var(--teal); top: 18px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .shell {
+        display: block;
+      }
+      .rail {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        padding: 16px;
+      }
+      .rail-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .hw-summary {
+        display: none;
+      }
+      .main {
+        padding: 20px 14px 60px;
+      }
+      .hero {
+        padding: 20px 16px;
+      }
+      .ctrl {
+        min-width: 0 !important;
+        width: 100%;
+      }
+      .spec-strip, .split-2, .asym-grid, .app-row, .timeline-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .app-row > div, .step-header > div, .svg-box, .inspector-box, .table-wrap, .lab-frame {
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Rail -->
+    <aside class="rail" aria-label="Điều hướng tài liệu">
+      <div class="brand">
+        <h2 class="brand-title">ESP32-S3 DSP</h2>
+        <p class="brand-sub">Hồ sơ tìm hiểu #01 &middot; v1.1 &middot; 2026-12-04</p>
+      </div>
+
+      <nav class="rail-nav">
+        <a class="rail-link active" href="#doi-chieu">Đối chiếu AGENTS.md &amp; docs/</a>
+        <a class="rail-link" href="#kien-truc">Kiến trúc &amp; Phần cứng</a>
+        <a class="rail-link" href="#phong-thi-nghiem">Phòng thí nghiệm DSP</a>
+        <a class="rail-link" href="#bon-bai-app">Chi tiết 4 ứng dụng</a>
+        <a class="rail-link" href="#quy-trinh">Chạy, Debug &amp; Quy tắc AI</a>
+        <a class="rail-link" href="#lo-trinh">Lộ trình 7 bước tự học</a>
+      </nav>
+
+      <div class="hw-summary">
+        <p class="hw-summary-title">Thông số phần cứng thực tế</p>
+        <div class="hw-kv"><span class="hw-k">Chip</span><span class="hw-v">ESP32-S3 v0.2</span></div>
+        <div class="hw-kv"><span class="hw-k">Board</span><span class="hw-v">YD-ESP32-23</span></div>
+        <div class="hw-kv"><span class="hw-k">CPU / Flash</span><span class="hw-v">240MHz / 16MB</span></div>
+        <div class="hw-kv"><span class="hw-k">PSRAM</span><span class="hw-v">8 MB</span></div>
+        <div class="hw-kv"><span class="hw-k">USB / JTAG</span><span class="hw-v">COM3 (303A:1001)</span></div>
+        <div class="hw-kv"><span class="hw-k">LED RGB</span><span class="hw-v">GPIO 48</span></div>
+        <div class="hw-kv"><span class="hw-k">LCD ST7789</span><span class="hw-v">240&times;240 Mode 3</span></div>
+        <div class="hw-kv"><span class="hw-k">Micro I2S</span><span class="hw-v">Chưa có</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Dossier -->
+    <main class="main">
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-meta">
+          <span class="badge info">ESP-IDF v5.5.6</span>
+          <span class="badge pass">Đã đối chiếu AGENTS.md + 6 file docs/</span>
+          <span class="badge note">v1.1 &middot; understand/01-tong-quan-du-an.html</span>
+        </div>
+        <h1>Hồ sơ phân tích dự án DSP trên ESP32-S3</h1>
+        <p class="hero-lead">
+          Tổng hợp toàn bộ cấu trúc mã nguồn C, quy trình tự động hóa do Claude Code thiết lập, kết quả rà soát <code>AGENTS.md</code> và thư mục <code>docs/</code> mới tạo, cùng các mô phỏng trực quan lưu trong <code>understand/</code> để cùng học và kiểm chứng.
+        </p>
+
+        <div class="spec-strip">
+          <div>
+            <div class="spec-item-label">Ứng dụng thực hành</div>
+            <div class="spec-item-val">01_fft .. 04_sticker</div>
+          </div>
+          <div>
+            <div class="spec-item-label">Module dùng chung</div>
+            <div class="spec-item-val">board &amp; dsp_filters</div>
+          </div>
+          <div>
+            <div class="spec-item-label">Công cụ chạy &amp; gỡ lỗi</div>
+            <div class="spec-item-val">pwsh + OpenOCD/GDB</div>
+          </div>
+          <div>
+            <div class="spec-item-label">Điểm nhấn kiến trúc</div>
+            <div class="spec-item-val">Tách toán khỏi phần cứng</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Section 1: Diff & Audit -->
+      <section class="section" id="doi-chieu">
+        <div class="section-head">
+          <h2>1. Đối chiếu thay đổi mới từ Claude Code (<code>AGENTS.md</code> &amp; <code>docs/</code>)</h2>
+          <span class="section-sub">Cập nhật lúc 06:48 ngày 04/12/2026</span>
+        </div>
+
+        <p class="prose">
+          Mã nguồn C (<code>apps/</code>, <code>components/</code>), script (<code>tools/</code>), <code>CLAUDE.md</code> và cấu hình <code>.claude/</code> giữ nguyên từ ngày <code>2–3/12/2026</code>. Trong sáng <code>04/12/2026</code>, Claude Code đã bổ sung hai lớp tài liệu điều phối quan trọng: bộ 6 file hướng dẫn trong <code>docs/</code> (lúc <code>06:24</code>) và file quy tắc gốc <code>AGENTS.md</code> (lúc <code>06:44</code>).
+        </p>
+
+        <div class="timeline-strip" aria-label="Dòng thời gian cập nhật dự án">
+          <div class="tl-step">
+            <div class="tl-time">02–03/12/2026</div>
+            <h3 class="tl-title">Nền tảng code &amp; Claude</h3>
+            <p class="tl-desc">Hoàn thiện <code>01_fft</code>..<code>04_sticker</code>, <code>board</code>, <code>dsp_filters</code>, <code>tools/</code>, <code>CLAUDE.md</code> và <code>.claude/</code>.</p>
+          </div>
+          <div class="tl-step recent">
+            <div class="tl-time">04/12 &middot; 06:24</div>
+            <h3 class="tl-title">Thêm thư mục <code>docs/</code></h3>
+            <p class="tl-desc">6 file tiếng Việt: bản đồ dự án, lộ trình 7 bước, giải thích từng bài, gỡ lỗi và hướng dẫn cho AI.</p>
+          </div>
+          <div class="tl-step recent">
+            <div class="tl-time">04/12 &middot; 06:44</div>
+            <h3 class="tl-title">Thêm <code>AGENTS.md</code></h3>
+            <p class="tl-desc">Cổng quy tắc chuẩn cho Antigravity, trỏ sang <code>docs/05</code> + <code>CLAUDE.md</code> và chốt giữ riêng <code>managed_components/</code>.</p>
+          </div>
+          <div class="tl-step latest">
+            <div class="tl-time">04/12 &middot; 06:48</div>
+            <h3 class="tl-title">Quy tắc <code>understand/</code></h3>
+            <p class="tl-desc">Bổ sung quy tắc trình bày nội dung tìm hiểu thành HTML vào <code>AGENTS.md</code> và cập nhật hồ sơ v1.1.</p>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="callout teal">
+            <h3 class="callout-title">Những điểm mới từ <code>AGENTS.md</code> (06:44) &amp; <code>docs/</code> (06:24)</h3>
+            <p>
+              <strong>1. <code>AGENTS.md</code> — Cổng nạp quy tắc tự động cho Antigravity:</strong> Đóng vai trò bộ lọc ngắn gọn (21 dòng) đặt ở gốc repo để các AI ngoài Claude Code tự động tuân thủ trước khi đụng code, đồng thời khẳng định <code>CLAUDE.md</code> <em>"áp dụng cho mọi AI"</em>.<br /><br />
+              <strong>2. Quyết định kiến trúc mới về <code>managed_components/</code>:</strong> Dòng cuối của Claude Code trong <code>AGENTS.md</code> ghi rõ: <strong>giữ nguyên <code>managed_components</code> riêng trong từng app, không gộp (người dùng đã quyết định)</strong>. Hiện cả 4 app đều có <code>managed_components/</code> riêng (<code>board</code> kéo <code>led_strip</code>, riêng <code>01_fft</code> kéo thêm <code>esp-dsp</code>).<br /><br />
+              <strong>3. Dữ liệu thực nghiệm &amp; lộ trình từ <code>docs/</code>:</strong> Số đo thật trên board cho <code>04_sticker</code> đạt <strong>37 ms render</strong>, <strong>46 ms SPI</strong>, tốc độ <strong>21 FPS</strong> (nút cổ chai là SPI), kèm lộ trình 7 bước và phân nhóm đọc A/B/C/D.
+            </p>
+          </div>
+
+          <div class="callout amber">
+            <h3 class="callout-title">3 điểm kiểm chứng chéo <code>AGENTS.md</code> &harr; <code>docs/</code> &harr; Code</h3>
+            <p>
+              <strong>1. Khoảng trống đồng bộ giữa <code>AGENTS.md</code> và <code>docs/</code>:</strong> <code>AGENTS.md</code> (06:44) mới bổ sung quyết định <em>không gộp <code>managed_components/</code></em> và quy tắc trình bày HTML ở <code>understand/</code>; trong khi <code>docs/01</code> và <code>docs/05</code> (06:24) chưa nhắc hai điểm này.<br /><br />
+              <strong>2. Tính "C thuần" của <code>04_sticker</code>:</strong> <code>dsp_filters</code> đúng 100% C thuần (0 header ESP-IDF). Riêng <code>apps/04_sticker/main/sticker.c</code> (dù <code>sticker.h</code> ghi "C thuần, không gọi phần cứng") có <code>#include "board_lcd.h"</code> kéo theo <code>esp_err.h</code>, nên chưa compile độc lập trên PC nếu chưa tách 3 macro màn hình.<br /><br />
+              <strong>3. Đáp án bài tập &amp; chân BLK màn hình:</strong> <code>03-giai-thich-tung-bai.md</code> ghi sẵn gợi ý đáp án trong ngoặc nghiêng (bin 96, 7000 Hz, 21.7 FPS); còn <code>board_lcd.c</code> vẫn điều khiển <code>GPIO6</code> dù phần cứng cắm thẳng <code>BLK</code> vào <code>3V3</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tài liệu</th>
+                <th>Nội dung chính</th>
+                <th>Trạng thái đối chiếu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>AGENTS.md</code></td>
+                <td>Cổng vào cho Antigravity: trỏ sang <code>docs/05</code>, <code>CLAUDE.md</code>, <code>docs/README.md</code>; 8 quy tắc cứng gồm giữ riêng <code>managed_components/</code> và quy tắc trình bày HTML ở <code>understand/</code>.</td>
+                <td><span class="badge pass">Mới (06:44) &middot; Khớp code &amp; có thêm quy tắc HTML</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/README.md</code></td>
+                <td>Mục lục 5 phần + gợi ý "nếu chỉ có 1 giờ" đọc <code>filters.h/.c</code> và <code>01_fft</code>.</td>
+                <td><span class="badge pass">Khớp</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/01-ban-do-du-an.md</code></td>
+                <td>Phân cấp phụ thuộc 1 chiều <code>apps → components</code>, phân loại file Nhóm A–D.</td>
+                <td><span class="badge note">Khớp (chưa liệt kê <code>understand/</code> và <code>AGENTS.md</code>)</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/02-lo-trinh-hoc.md</code></td>
+                <td>7 bước học từ C căn bản → lọc → FFT → đo thực tế → DMA → 3 ý tưởng tự làm mới.</td>
+                <td><span class="badge pass">Khớp</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/03-giai-thich-tung-bai.md</code></td>
+                <td>Giải thích luồng chạy, toán Kalman (<code>K/(2&minus;K) &approx; 1/16</code>), 46.1 ms SPI, pipeline 37/46 ms.</td>
+                <td><span class="badge note">Toán khớp 100%, có lộ gợi ý bài tập</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/04-chay-va-go-loi.md</code></td>
+                <td>Dùng PowerShell 7 (<code>pwsh</code>), exit code <code>run.ps1</code>, OpenOCD/GDB, 8 lỗi thường gặp.</td>
+                <td><span class="badge pass">Khớp (<code>debug.ps1</code> dùng syntax PS7)</span></td>
+              </tr>
+              <tr>
+                <td><code>docs/05-huong-dan-cho-ai.md</code></td>
+                <td>Quy tắc chi tiết cho AI: không <code>idf.py monitor</code>, phong cách biến, tin code nếu lệch docs.</td>
+                <td><span class="badge pass">Khớp (đang áp dụng song song với <code>AGENTS.md</code>)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Architecture & Hardware Map -->
+      <section class="section" id="kien-truc">
+        <div class="section-head">
+          <h2>2. Kiến trúc phân tầng &amp; Bản đồ nối dây phần cứng</h2>
+          <span class="section-sub">Nhấp vào từng khối trong sơ đồ để xem chi tiết</span>
+        </div>
+
+        <div class="asym-grid">
+          <div class="svg-box">
+            <svg viewBox="0 0 640 370" width="100%" role="img" aria-label="Sơ đồ kiến trúc dự án và chân ESP32-S3">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#516072" />
+                </marker>
+              </defs>
+
+              <!-- Layer labels -->
+              <text x="16" y="24" font-size="12" font-weight="600" fill="#516072">Tầng 1: 4 Ứng dụng độc lập (apps/)</text>
+              <text x="16" y="138" font-size="12" font-weight="600" fill="#516072">Tầng 2: Component dùng chung (components/)</text>
+              <text x="16" y="256" font-size="12" font-weight="600" fill="#516072">Tầng 3: ESP-IDF v5.5.6 &amp; Phần cứng ESP32-S3</text>
+
+              <!-- Apps -->
+              <g class="svg-node selected" data-node="app01" tabindex="0">
+                <rect x="16" y="36" width="142" height="58" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="28" y="59" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1d4ed8">01_fft</text>
+                <text x="28" y="79" font-size="12" fill="#516072">Sin + Hann + ESP-DSP</text>
+              </g>
+
+              <g class="svg-node" data-node="app02" tabindex="0">
+                <rect x="171" y="36" width="142" height="58" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="183" y="59" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1d4ed8">02_temp_kalman</text>
+                <text x="183" y="79" font-size="12" fill="#516072">Nhiệt độ + SIM + Heater</text>
+              </g>
+
+              <g class="svg-node" data-node="app03" tabindex="0">
+                <rect x="326" y="36" width="142" height="58" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="338" y="59" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1d4ed8">03_lcd</text>
+                <text x="338" y="79" font-size="12" fill="#516072">Test màu &amp; tốc độ SPI</text>
+              </g>
+
+              <g class="svg-node" data-node="app04" tabindex="0">
+                <rect x="481" y="36" width="142" height="58" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="493" y="59" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1d4ed8">04_sticker</text>
+                <text x="493" y="79" font-size="12" fill="#516072">2x Buffer + SDF (-O2)</text>
+              </g>
+
+              <!-- Dependency arrows (1-way) -->
+              <line x1="87" y1="94" x2="365" y2="148" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)" />
+              <line x1="242" y1="94" x2="155" y2="148" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="242" y1="94" x2="400" y2="148" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)" />
+              <line x1="397" y1="94" x2="465" y2="148" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="552" y1="94" x2="500" y2="148" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow)" />
+
+              <!-- Components -->
+              <g class="svg-node" data-node="compDsp" tabindex="0">
+                <rect x="16" y="152" width="286" height="62" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="28" y="177" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#0f766e">components/dsp_filters</text>
+                <text x="28" y="198" font-size="11.5" fill="#516072">C thuần: Moving Avg (16) + Kalman 1D</text>
+              </g>
+
+              <g class="svg-node" data-node="compBoard" tabindex="0">
+                <rect x="336" y="152" width="287" height="62" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="348" y="177" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#0f766e">components/board</text>
+                <text x="348" y="198" font-size="11.5" fill="#516072">LED (GPIO48) + LCD ST7789 (SPI2 DMA)</text>
+              </g>
+
+              <!-- HW arrows -->
+              <line x1="415" y1="214" x2="115" y2="266" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrow)" />
+              <line x1="480" y1="214" x2="320" y2="266" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="550" y1="214" x2="525" y2="266" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrow)" />
+
+              <!-- Hardware blocks -->
+              <g class="svg-node" data-node="hwLed" tabindex="0">
+                <rect x="16" y="270" width="186" height="82" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="28" y="294" font-weight="600" font-size="13" fill="#141c26">LED RGB + Temp Sensor</text>
+                <text x="28" y="314" font-family="IBM Plex Mono, monospace" font-size="12" fill="#516072">LED: GPIO 48 (RMT 10MHz)</text>
+                <text x="28" y="333" font-family="IBM Plex Mono, monospace" font-size="12" fill="#516072">TSENS: 20..80°C (nấc 1°C)</text>
+              </g>
+
+              <g class="svg-node" data-node="hwLcd" tabindex="0">
+                <rect x="218" y="270" width="212" height="82" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="230" y="294" font-weight="600" font-size="13" fill="#141c26">ST7789 IPS 240&times;240</text>
+                <text x="230" y="314" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#516072">SCL:17 SDA:16 RES:15 DC:7</text>
+                <text x="230" y="333" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#516072">Không CS (SPI Mode 3, 20MHz)</text>
+              </g>
+
+              <g class="svg-node" data-node="hwUsb" tabindex="0">
+                <rect x="446" y="270" width="177" height="82" rx="4" fill="#ffffff" stroke="#b6c4d4" stroke-width="1.5" />
+                <text x="458" y="294" font-weight="600" font-size="13" fill="#141c26">USB Native &amp; JTAG</text>
+                <text x="458" y="314" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#516072">COM3 (VID 303A PID 1001)</text>
+                <text x="458" y="333" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#516072">OpenOCD built-in + Log</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="inspector-box" id="archInspector" aria-live="polite">
+            <!-- Filled dynamically by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Interactive DSP Lab -->
+      <section class="section" id="phong-thi-nghiem">
+        <div class="section-head">
+          <h2>3. Phòng thí nghiệm DSP tương tác (chạy đúng công thức từ code C)</h2>
+          <span class="section-sub">Thử nghiệm tham số trước khi sửa code nạp xuống board</span>
+        </div>
+
+        <div class="lab-frame">
+          <div class="tabs-bar" role="tablist" aria-label="Mô phỏng thuật toán trong dự án">
+            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-kalman" id="btn-kalman">Lọc Kalman vs Moving Avg (Bài 02)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-fft" id="btn-fft">Phổ FFT, Bin &amp; Aliasing (Bài 01)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-dma" id="btn-dma">Double-Buffer SPI DMA (Bài 04)</button>
+          </div>
+
+          <!-- Tab 1: Kalman vs Moving Avg -->
+          <div class="tab-panel active" id="tab-kalman" role="tabpanel" aria-labelledby="btn-kalman">
+            <p class="prose">
+              Mô phỏng chính xác hàm <code>run_simulation()</code> trong <code>apps/02_temp_kalman/main/main.c</code>: tín hiệu thật nhảy bậc từ <code>0 °C</code> lên <code>5 °C</code> tại mẫu thứ 1000 kèm nhiễu chuẩn Gaussian. Thử tăng <code>Q/R</code> lên 10 lần (<code>0.157</code>) hoặc giảm 10 lần (<code>0.00157</code>) để trả lời câu hỏi tự kiểm tra ở Bước 4!
+            </p>
+            <div class="controls-row">
+              <div class="ctrl">
+                <label for="qrSlider">Tỉ lệ Q / R <span class="mono" id="qrVal">0.0157</span></label>
+                <input id="qrSlider" type="range" min="-3" max="0" step="0.001" value="-1.804" />
+              </div>
+              <div class="ctrl">
+                <label for="maSlider">Cửa sổ Moving Avg <span class="mono" id="maVal">16</span></label>
+                <input id="maSlider" type="range" min="2" max="32" step="1" value="16" />
+              </div>
+              <div class="ctrl">
+                <label for="noiseSlider">Nhiễu chuẩn (&sigma; °C) <span class="mono" id="noiseVal">0.50</span></label>
+                <input id="noiseSlider" type="range" min="0.1" max="1.5" step="0.05" value="0.50" />
+              </div>
+              <div class="btn-group">
+                <button class="btn" id="btnResetKalman" type="button">Đặt lại mặc định bài 02</button>
+                <button class="btn" id="btnReseedKalman" type="button">Sinh nhiễu mới</button>
+              </div>
+            </div>
+
+            <canvas class="plot" id="kalmanCanvas" width="960" height="300"></canvas>
+
+            <div class="metrics-bar">
+              <div class="metric-box">
+                <div class="metric-label">RMSE Tín hiệu thô</div>
+                <div class="metric-val" id="mRawRmse">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">RMSE Moving Avg (FIR)</div>
+                <div class="metric-val" id="mAvgRmse" style="color: var(--amber);">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">RMSE Kalman 1D (IIR)</div>
+                <div class="metric-val" id="mKalRmse" style="color: var(--cobalt);">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Đạt 63% bước nhảy (mẫu)</div>
+                <div class="metric-val" id="mRise">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Hệ số K ổn định</div>
+                <div class="metric-val" id="mKSteady">--</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: FFT -->
+          <div class="tab-panel" id="tab-fft" role="tabpanel" aria-labelledby="btn-fft">
+            <p class="prose">
+              Mô phỏng chính xác <code>apps/01_fft/main/main.c</code> (<code>Fs = 16000 Hz</code>, <code>FFT_SIZE = 1024</code>, độ rộng mỗi bin = <code>15.625 Hz</code>). Chọn <strong>9000 Hz</strong> để thấy hiện tượng chồng phổ (aliasing) gập về <strong>7000 Hz</strong>, hoặc tắt cửa sổ Hann để xem rò phổ (leakage) ở 440 Hz.
+            </p>
+            <div class="controls-row">
+              <div class="ctrl" style="min-width: 240px;">
+                <label for="freqSlider">Tần số sóng sin <span class="mono" id="freqVal">440 Hz</span></label>
+                <input id="freqSlider" type="range" min="100" max="10000" step="10" value="440" />
+              </div>
+              <div class="btn-group" aria-label="Tần số mẫu nhanh">
+                <button class="btn active" data-freq="440" type="button">440 Hz</button>
+                <button class="btn" data-freq="1000" type="button">1000 Hz</button>
+                <button class="btn" data-freq="1500" type="button">1500 Hz</button>
+                <button class="btn" data-freq="3000" type="button">3000 Hz</button>
+                <button class="btn" data-freq="9000" type="button">9000 Hz (Aliasing)</button>
+              </div>
+              <div class="btn-group">
+                <button class="btn active" id="btnHannToggle" type="button">Cửa sổ: Hann</button>
+                <button class="btn" id="btnScaleToggle" type="button">Thang: Năng lượng (dB)</button>
+              </div>
+            </div>
+
+            <canvas class="plot" id="fftCanvas" width="960" height="300"></canvas>
+
+            <div class="metrics-bar">
+              <div class="metric-box">
+                <div class="metric-label">Bin đỉnh tìm được</div>
+                <div class="metric-val" id="fPeakBin">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Tần số đỉnh (bin &times; 15.625)</div>
+                <div class="metric-val" id="fPeakHz">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Giới hạn Nyquist</div>
+                <div class="metric-val">8000.0 Hz</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Kiểm tra trong code (<code>&plusmn;1 bin</code>)</div>
+                <div class="metric-val" id="fPass">--</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Double Buffer DMA -->
+          <div class="tab-panel" id="tab-dma" role="tabpanel" aria-labelledby="btn-dma">
+            <p class="prose">
+              So sánh luồng thực thi của <code>03_lcd</code> (1 bộ đệm, gửi xong mới làm tiếp) với <code>04_sticker</code> (2 bộ đệm <code>frames[2]</code>: CPU vẽ khung kế tiếp trong lúc DMA đẩy khung trước qua SPI 20 MHz). Thử kéo thời gian vẽ CPU lên ~80 ms (mô phỏng khi bỏ <code>-O2</code>) để thấy điểm chuyển nút cổ chai từ SPI sang CPU!
+            </p>
+            <div class="controls-row">
+              <div class="ctrl" style="min-width: 240px;">
+                <label for="renderSlider">Thời gian CPU vẽ 1 khung <span class="mono" id="renderVal">37 ms</span></label>
+                <input id="renderSlider" type="range" min="15" max="100" step="1" value="37" />
+              </div>
+              <div class="ctrl" style="min-width: 220px;">
+                <label for="spiSlider">Thời gian SPI DMA (20 MHz) <span class="mono" id="spiVal">46 ms</span></label>
+                <input id="spiSlider" type="range" min="20" max="80" step="1" value="46" />
+              </div>
+              <button class="btn" id="btnResetDma" type="button">Khôi phục số đo board (37 / 46 ms)</button>
+            </div>
+
+            <div class="panel" style="padding: 16px;">
+              <div class="timeline-row">
+                <div class="timeline-label">
+                  <strong>1 bộ đệm (Tuần tự: Vẽ xong mới gửi)</strong>
+                  <span class="mono" id="seqInfo">83 ms / khung &rarr; 12.0 FPS</span>
+                </div>
+                <div class="timeline-track" id="trackSeq"></div>
+              </div>
+
+              <div class="timeline-row" style="margin-bottom: 4px;">
+                <div class="timeline-label">
+                  <strong>2 bộ đệm (<code>04_sticker</code>: CPU &amp; DMA chạy song song)</strong>
+                  <span class="mono" id="parInfo">46 ms / khung &rarr; 21.7 FPS (Nút cổ chai: SPI)</span>
+                </div>
+                <div class="timeline-track" id="trackPar"></div>
+              </div>
+              <p style="font-size: 12.5px; color: var(--muted); margin: 10px 0 0;">
+                Chú thích: <span style="color: var(--cobalt); font-weight: 600;">Xanh dương</span> = CPU chạy <code>sticker_render()</code>; <span style="color: var(--teal); font-weight: 600;">Xanh ngọc</span> = SPI2 DMA truyền 115.200 byte.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: 4 Apps Deep Dive -->
+      <section class="section" id="bon-bai-app">
+        <div class="section-head">
+          <h2>4. Giải phẫu chi tiết 4 ứng dụng &amp; 2 component</h2>
+          <span class="section-sub">Theo phân cấp Nhóm A &amp; B trong <code>docs/01-ban-do-du-an.md</code></span>
+        </div>
+
+        <article class="app-row">
+          <div>
+            <div class="app-id">01_fft</div>
+            <div class="app-meta">
+              <span><strong>Mục tiêu:</strong> Tìm đỉnh phổ sóng sin</span>
+              <span><strong>Thư viện:</strong> <code>espressif/esp-dsp ^1.5.0</code></span>
+              <span><strong>File chính:</strong> <code>apps/01_fft/main/main.c</code> (99 dòng)</span>
+              <span><span class="badge pass">Log: PASS step=... peak=437.5Hz</span></span>
+            </div>
+          </div>
+          <div>
+            <p style="margin-top: 0;">
+              Tạo lần lượt 3 sóng sin 440, 1000, 3000 Hz ở tần số lấy mẫu 16 kHz, nhân cửa sổ Hann (<code>dsps_wind_hann_f32</code>), biến đổi FFT 1024 điểm (<code>dsps_fft2r_fc32</code> + <code>dsps_bit_rev_fc32</code>) trên mảng căn lề 16 byte <code>s_fft[2048]</code> (thực/ảo xen kẽ), đo thời gian bằng <code>esp_timer</code> rồi kiểm tra bin lớn nhất trong nửa phổ dương (bỏ DC bin 0). LED RGB đổi Đỏ / Lục / Lam ứng với từng tần số.
+            </p>
+            <p style="margin-bottom: 0; font-size: 14px; color: var(--muted);">
+              <strong>Chi tiết debug:</strong> <code>debug.gdb</code> đặt breakpoint tại hàm <code>noinline report_result()</code>, in biến <code>g_result</code>, vùng <code>s_fft</code> quanh đỉnh phổ và kiểm tra 3 thanh ghi cấu hình <code>GPIO48</code>.
+            </p>
+          </div>
+        </article>
+
+        <article class="app-row">
+          <div>
+            <div class="app-id">02_temp_kalman</div>
+            <div class="app-meta">
+              <span><strong>Mục tiêu:</strong> Lọc cảm biến nhiệt độ thật</span>
+              <span><strong>Dùng:</strong> <code>dsp_filters</code>, <code>board</code>, <code>tsens</code></span>
+              <span><strong>File chính:</strong> <code>apps/02_temp_kalman/main/main.c</code> (185 dòng)</span>
+              <span><span class="badge pass">Log: SIM PASS rmse ...</span></span>
+            </div>
+          </div>
+          <div>
+            <p style="margin-top: 0;">
+              Gồm 3 pha: (1) <code>run_simulation()</code> chấm điểm sai số RMS và tốc độ đáp ứng bước nhảy 5 °C trên nhiễu Gaussian (Box-Muller) để tự kiểm tra thuật toán; (2) <code>calibrate()</code> lấy 64 mẫu bằng thuật toán Welford để ước lượng <code>R</code> (chặn dưới bằng nhiễu lượng tử hóa <code>&Delta;&sup2;/12 &approx; 0.083</code> vì driver làm tròn từng 1 °C); (3) Vòng lặp chính chu kỳ chuẩn 100 ms (<code>vTaskDelayUntil</code>) chạy song song với <code>heater_task</code> ghim trên CPU1 (30s đốt nóng / 30s nghỉ, tắt WDT idle CPU1 trong <code>sdkconfig.defaults</code>).
+            </p>
+            <p style="margin-bottom: 0; font-size: 14px; color: var(--muted);">
+              <strong>Chi tiết debug:</strong> <code>debug.gdb</code> chờ tới lần gọi <code>report()</code> thứ 3 (<code>n=20</code>) rồi đọc trực tiếp thanh ghi cảm biến nội <code>SENS.sar_tctrl</code> (<code>0x60008850</code>), kích bit <code>tsens_dump_out</code> để lấy mã thô 8-bit <code>tsens_out</code>.
+            </p>
+          </div>
+        </article>
+
+        <article class="app-row">
+          <div>
+            <div class="app-id">03_lcd</div>
+            <div class="app-meta">
+              <span><strong>Mục tiêu:</strong> Kiểm chứng phần cứng ST7789</span>
+              <span><strong>Dùng:</strong> <code>board</code>, <code>esp_timer</code></span>
+              <span><strong>Chạy:</strong> <code>run.ps1 03_lcd -Seconds 30</code></span>
+              <span><span class="badge note">Cần nhìn màn bằng mắt</span></span>
+            </div>
+          </div>
+          <div>
+            <p style="margin-top: 0;">
+              Cấp phát 1 bộ đệm <code>240 &times; 240 &times; 2 = 115.200 byte</code> trong RAM nội hỗ trợ DMA (<code>MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL</code>), hiển thị lần lượt Đỏ, Lục, Lam (mỗi màu 1.5s) và mẫu test hình học (viền trắng, 3 ô góc màu, 8 dải màu trong 6s). Kiểm tra thời gian gửi 1 khung qua SPI 20 MHz nằm trong <code>46–60 ms</code> (lý thuyết <code>46.1 ms</code>).
+            </p>
+            <p style="margin-bottom: 0; font-size: 14px; color: var(--muted);">
+              <strong>Lưu ý quan trọng:</strong> Chữ <code>PASS</code> chỉ chứng minh ESP32-S3 đẩy đủ dữ liệu qua SPI đúng tốc độ, không tự nhận biết được màn hình có lên hình hay ngược màu không.
+            </p>
+          </div>
+        </article>
+
+        <article class="app-row">
+          <div>
+            <div class="app-id">04_sticker</div>
+            <div class="app-meta">
+              <span><strong>Mục tiêu:</strong> Tối ưu song song CPU + DMA</span>
+              <span><strong>Tối ưu:</strong> <code>-O2</code> riêng cho app</span>
+              <span><strong>Chạy:</strong> <code>run.ps1 04_sticker -Seconds 18</code></span>
+              <span><span class="badge pass">Board đạt: 21 FPS (&ge;15 FPS)</span></span>
+            </div>
+          </div>
+          <div>
+            <p style="margin-top: 0;">
+              Vẽ hoạt hình chú mèo nhún nhảy, vẫy đuôi, chớp mắt và trái tim bay bằng hàm khoảng cách có dấu (SDF) và khử răng cưa alpha blend (chỉ tính <code>sqrtf</code> ở dải viền để tiết kiệm CPU). Cấp 2 bộ đệm <code>frames[2]</code> để vừa vẽ khung tiếp theo vừa chờ DMA gửi khung trước bằng <code>board_lcd_wait_frame()</code>.
+            </p>
+            <p style="margin-bottom: 0; font-size: 14px; color: var(--muted);">
+              <strong>Tại sao lại nằm trong dự án DSP?</strong> Kỹ thuật ping-pong buffer (DMA điền/gửi 1 buffer trong khi CPU xử lý buffer kia) chính là nền tảng bắt buộc khi bạn gắn micro I2S thu âm thanh thời gian thực sau này.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Section 5: Workflow, Debug & AI Rules -->
+      <section class="section" id="quy-trinh">
+        <div class="section-head">
+          <h2>5. Quy trình chạy, Debug &amp; Cơ chế bảo vệ khi dùng AI</h2>
+          <span class="section-sub">Lệnh thực thi bằng PowerShell 7 (<code>pwsh</code>) tại thư mục gốc</span>
+        </div>
+
+        <div class="asym-grid">
+          <div class="panel">
+            <h3 style="margin-top: 0;">Bộ lệnh thao tác chuẩn</h3>
+            <div class="cmd-item">
+              <span>pwsh -NoProfile -File .\tools\run.ps1 01_fft</span>
+              <button class="copy-btn" type="button" data-copy="pwsh -NoProfile -File .\tools\run.ps1 01_fft">Sao chép</button>
+            </div>
+            <div class="cmd-item">
+              <span>pwsh -NoProfile -File .\tools\run.ps1 02_temp_kalman</span>
+              <button class="copy-btn" type="button" data-copy="pwsh -NoProfile -File .\tools\run.ps1 02_temp_kalman">Sao chép</button>
+            </div>
+            <div class="cmd-item">
+              <span>pwsh -NoProfile -File .\tools\run.ps1 03_lcd -Seconds 30</span>
+              <button class="copy-btn" type="button" data-copy="pwsh -NoProfile -File .\tools\run.ps1 03_lcd -Seconds 30">Sao chép</button>
+            </div>
+            <div class="cmd-item">
+              <span>pwsh -NoProfile -File .\tools\run.ps1 04_sticker -Seconds 18</span>
+              <button class="copy-btn" type="button" data-copy="pwsh -NoProfile -File .\tools\run.ps1 04_sticker -Seconds 18">Sao chép</button>
+            </div>
+            <div class="cmd-item">
+              <span>pwsh -NoProfile -File .\tools\debug.ps1 01_fft</span>
+              <button class="copy-btn" type="button" data-copy="pwsh -NoProfile -File .\tools\debug.ps1 01_fft">Sao chép</button>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 14px;">
+              <table>
+                <thead>
+                  <tr><th>Script</th><th>Nhiệm vụ</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>tools/env.ps1</code></td><td>Nạp ESP-IDF v5.5.6, ghim Python 3.11 của IDF (tránh đụng pyenv), đặt <code>PYTHONUTF8=1</code>.</td></tr>
+                  <tr><td><code>tools/run.ps1</code></td><td>Build &rarr; Flash &rarr; Đọc log có hẹn giờ &rarr; Exit <code>0</code> (PASS), <code>1</code> (Lỗi/FAIL), <code>2</code> (Chưa thấy PASS).</td></tr>
+                  <tr><td><code>tools/readlog.py</code></td><td>Mở COM ở 115200 baud trong N giây rồi tự đóng (thay thế <code>idf.py monitor</code>).</td></tr>
+                  <tr><td><code>tools/debug.ps1</code></td><td>Chạy nền <code>openocd</code> (USB-JTAG) + <code>xtensa-esp32s3-elf-gdb</code> theo <code>debug.gdb</code>, tự hủy sau 90s nếu treo.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top: 0;">Cơ chế chống treo &amp; Phân tầng quy tắc cho AI</h3>
+            <p style="font-size: 14px; margin-top: 0;">
+              Claude Code cài hook <code>PreToolUse</code> trong <code>.claude/hooks/block-idf-monitor.js</code> để chặn <code>idf.py monitor</code> (chạy vô hạn làm treo agent). Với Antigravity &amp; AI khác, hệ thống quy tắc chia làm 3 tầng:
+            </p>
+            <ul style="font-size: 14px; padding-left: 18px; margin-bottom: 12px;">
+              <li><strong><code>AGENTS.md</code> (tầng nạp tự động cho Antigravity):</strong> Đặt 8 quy tắc tối thiểu — không <code>idf.py monitor</code>, không tranh cổng <code>COM3</code>, giữ nguyên <code>managed_components/</code> riêng từng app, và <strong>luôn xuất kết quả tìm hiểu thành file HTML trực quan trong <code>understand/</code></strong>.</li>
+              <li><strong><code>CLAUDE.md</code> &amp; <code>docs/05-huong-dan-cho-ai.md</code>:</strong> Ghi chi tiết dây nối phần cứng, quy ước đặt tên (<code>s_</code>, <code>g_</code>, <code>_t</code>, <code>UPPER_SNAKE</code>), hàm <code>noinline</code> và cách báo lỗi driver.</li>
+              <li><strong>Khoảng trắng thư mục &amp; <code>sdkconfig</code>:</strong> Đường dẫn chứa <code>New folder</code>; khi sửa <code>sdkconfig.common</code> hoặc <code>sdkconfig.defaults</code> phải xóa <code>sdkconfig</code> của app rồi build lại.</li>
+              <li><strong>Tạo bài mới:</strong> Đánh số tiếp theo là <code>apps/05_ten</code> (theo skill <code>new-app</code> và mục Thêm bài mới trong <code>docs/05</code>).</li>
+            </ul>
+            <div class="badge warn">Không push / commit nếu chưa được bạn yêu cầu</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Study Roadmap -->
+      <section class="section" id="lo-trinh">
+        <div class="section-head">
+          <h2>6. Lộ trình tự học 7 bước (lưu tiến độ trên trình duyệt)</h2>
+          <span class="section-sub" id="progressSummary">0 / 7 bước hoàn thành</span>
+        </div>
+
+        <p class="prose">
+          Đồng bộ theo <code>docs/02-lo-trinh-hoc.md</code>. Bạn có thể tick vào từng bước khi nắm vững (trình duyệt tự lưu bằng <code>localStorage</code>) và bấm "Tự kiểm tra" sau khi đã tự trả lời.
+        </p>
+
+        <div id="roadmapList">
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step0" data-step="0" />
+              <div>
+                <h3 class="step-title"><label for="step0">Bước 0. C vừa đủ để đọc dự án</label></h3>
+                <p class="step-desc">Nắm <code>struct</code>, con trỏ, <code>static</code> (<code>s_</code>), toàn cục (<code>g_</code>), <code>volatile</code>, <code>noinline</code> và phép bit RGB565.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Vì sao <code>kalman_update</code> nhận con trỏ <code>kalman_t *</code> chứ không nhận <code>kalman_t</code>?</summary>
+                  <div class="quiz-answer">Vì nếu truyền theo giá trị (<code>kalman_t</code>), hàm chỉ sửa bản sao cục bộ rồi mất đi; truyền con trỏ giúp cập nhật trực tiếp trạng thái <code>x, p, k</code> nằm trong struct của bên gọi qua nhiều lần lấy mẫu.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step1" data-step="1" />
+              <div>
+                <h3 class="step-title"><label for="step1">Bước 1. Chạy được <code>01_fft</code> ra PASS và LED đổi 3 màu</label></h3>
+                <p class="step-desc">Chạy <code>.\tools\run.ps1 01_fft</code>, quan sát log 440, 1000, 3000 Hz và LED RGB GPIO48.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Dòng nào trong <code>apps/01_fft/main/main.c</code> in ra chữ <code>PASS</code> và điều kiện quyết định là gì?</summary>
+                  <div class="quiz-answer">Dòng 65 trong hàm <code>report_result()</code>, quyết định bởi <code>g_result.pass</code> ở dòng 95: <code>fabsf(bin * BIN_HZ - TONES_HZ[tone]) &lt;= BIN_HZ</code> (đỉnh đo được lệch không quá 1 độ rộng bin = 15.625 Hz).</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step2" data-step="2" />
+              <div>
+                <h3 class="step-title"><label for="step2">Bước 2. Lọc tín hiệu trong <code>components/dsp_filters/filters.c</code></label></h3>
+                <p class="step-desc">Tính tay trung bình trượt cho 3 mẫu <code>10, 20, 30</code> &rarr; <code>10, 15, 20</code>. Hiểu bộ đệm vòng, FIR và IIR.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Lọc mượt hơn thì đánh đổi mất gì?</summary>
+                  <div class="quiz-answer">Độ trễ (lag / group delay): khi tín hiệu thật thay đổi đột ngột, bộ lọc càng mượt (cửa sổ rộng hoặc hệ số K nhỏ) càng đuổi theo chậm hơn.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step3" data-step="3" />
+              <div>
+                <h3 class="step-title"><label for="step3">Bước 3. Lấy mẫu và FFT: giải thích bài <code>01_fft</code></label></h3>
+                <p class="step-desc">Hiểu Nyquist, aliasing, bin, spectral leakage và vai trò cửa sổ Hann.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Vì sao 440 Hz ra đỉnh 437.5 Hz vẫn đúng? Vì sao 9000 Hz không đo được ở 16 kHz?</summary>
+                  <div class="quiz-answer">Mỗi bin rộng <code>16000/1024 = 15.625 Hz</code>, bin gần 440 Hz nhất là bin 28 (<code>28 &times; 15.625 = 437.5 Hz</code>). Tần số 9000 Hz vượt quá giới hạn Nyquist <code>8000 Hz</code> nên bị gập phổ xuống <code>16000 - 9000 = 7000 Hz</code>. (Bạn có thể thử ngay ở Tab 2 phía trên!)</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step4" data-step="4" />
+              <div>
+                <h3 class="step-title"><label for="step4">Bước 4. Dữ liệu thật &amp; đánh giá: bài <code>02_temp_kalman</code></label></h3>
+                <p class="step-desc">Hiểu nhiễu lượng tử hóa <code>&Delta;&sup2;/12</code>, thuật toán Welford, RMSE, Q và R.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Tăng <code>Q_OVER_R</code> 10 lần thì đường Kalman đổi ra sao? Vì sao không tính được RMSE trên nhiệt độ thật?</summary>
+                  <div class="quiz-answer">Tăng <code>Q_OVER_R</code> khiến <code>K</code> lớn hơn: Kalman bám bước nhảy nhanh hơn nhưng đường lọc rung/nhiễu nhiều hơn. Không tính được RMSE trên nhiệt độ thật vì ta không có giá trị thật (ground truth) liên tục để đối chiếu, chỉ biết sau khi mô phỏng.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step5" data-step="5" />
+              <div>
+                <h3 class="step-title"><label for="step5">Bước 5. Hệ nhúng thời gian thực: FreeRTOS, SPI, DMA &amp; Double Buffer</label></h3>
+                <p class="step-desc">Hiểu <code>vTaskDelayUntil</code>, ngắt <code>on_frame_done</code> + semaphore và ping-pong buffer.</p>
+                <details class="quiz-details">
+                  <summary>Tự kiểm tra: Vì sao không được sửa bộ đệm khi DMA chưa gửi xong?</summary>
+                  <div class="quiz-answer">Vì phần cứng DMA đang đọc trực tiếp vùng RAM đó để đẩy ra SPI song song với CPU; ghi đè giữa chừng sẽ gây xé hình (tearing) ở khung đang hiển thị.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-header">
+              <input type="checkbox" id="step6" data-step="6" />
+              <div>
+                <h3 class="step-title"><label for="step6">Bước 6. Tự làm bài mới <code>05_...</code> (chưa cần thêm linh kiện)</label></h3>
+                <p class="step-desc">3 gợi ý sẵn có: (1) Vẽ phổ FFT lên màn ST7789; (2) Thêm bộ lọc IIR thông thấp bậc 1 vào <code>dsp_filters</code>; (3) Vẽ 3 đường raw / moving avg / Kalman lên màn hình.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. Architecture SVG Inspector
+       ========================================================================= */
+    const NODE_INFO = {
+      app01: {
+        title: "apps/01_fft — Tìm tần số bằng ESP-DSP",
+        badge: "PASS: 440, 1000, 3000 Hz",
+        desc: "Tạo sóng sin 1024 mẫu @ 16 kHz, nhân cửa sổ Hann, chạy FFT phức và kiểm tra đỉnh phổ trong sai số +-1 bin (15.625 Hz).",
+        files: ["apps/01_fft/main/main.c", "apps/01_fft/debug.gdb", "apps/01_fft/main/idf_component.yml"]
+      },
+      app02: {
+        title: "apps/02_temp_kalman — Cảm biến nhiệt độ & Đánh giá",
+        badge: "SIM PASS + Real Thermal Loop",
+        desc: "Mô phỏng bước nhảy 5°C trước để đo RMSE và rise63, sau đó hiệu chuẩn R trên 64 mẫu cảm biến thật và đốt nóng CPU1 theo chu kỳ 30 giây.",
+        files: ["apps/02_temp_kalman/main/main.c", "apps/02_temp_kalman/README.md", "apps/02_temp_kalman/debug.gdb"]
+      },
+      app03: {
+        title: "apps/03_lcd — Kiểm tra ST7789 & SPI DMA",
+        badge: "Target: 46–60 ms / frame",
+        desc: "Cấp phát 1 bộ đệm DMA 115.200 byte, phát 3 màu cơ bản và bảng test hình học để kiểm tra dây nối, đảo màu IPS và thông lượng SPI 20 MHz.",
+        files: ["apps/03_lcd/main/main.c", "apps/03_lcd/debug.gdb"]
+      },
+      app04: {
+        title: "apps/04_sticker — Double Buffer & Tối ưu -O2",
+        badge: "Đo trên board: 21 FPS (37ms render / 46ms SPI)",
+        desc: "Dùng 2 bộ đệm frames[2] để CPU vẽ chú mèo SDF (cần -O2) song song với DMA gửi khung trước. Khung mẫu cho pipeline I2S audio sau này.",
+        files: ["apps/04_sticker/main/main.c", "apps/04_sticker/main/sticker.c", "apps/04_sticker/main/CMakeLists.txt"]
+      },
+      compDsp: {
+        title: "components/dsp_filters — Thuật toán C thuần",
+        badge: "0 phụ thuộc phần cứng",
+        desc: "Chứa moving_avg_update() (16 mẫu, cộng lại vòng tròn chống trôi float) và kalman_init() / kalman_update() 1 chiều. Không include header ESP-IDF.",
+        files: ["components/dsp_filters/include/filters.h", "components/dsp_filters/filters.c"]
+      },
+      compBoard: {
+        title: "components/board — Lớp trừu tượng phần cứng",
+        badge: "Nơi duy nhất khai báo GPIO",
+        desc: "Gói cấu hình LED RGB (GPIO48, led_strip) và ST7789 (SPI2 Mode 3, DMA + semaphore on_frame_done). Driver LCD trả esp_err_t.",
+        files: ["components/board/board_lcd.c", "components/board/include/board_lcd.h", "components/board/board_led.c"]
+      },
+      hwLed: {
+        title: "Ngoại vi trên chip: LED RGB & Temperature Sensor",
+        badge: "GPIO48 + SENS.sar_tctrl",
+        desc: "LED WS2812 trên GPIO48 dùng RMT 10 MHz. Cảm biến nhiệt nội đọc dải 20..80°C (driver làm tròn từng 1°C, phần cứng nấc 0.4386°C).",
+        files: ["CLAUDE.md", "apps/02_temp_kalman/debug.gdb"]
+      },
+      hwLcd: {
+        title: "Màn hình IPS 240x240 ST7789 (7 chân, không CS)",
+        badge: "SCL:17 SDA:16 RES:15 DC:7",
+        desc: "Vì module không có chân CS nên bắt buộc cấu hình SPI Mode 3 (SCL nghỉ ở mức cao). VCC và BLK nối 3V3 (code vẫn kéo GPIO6 lên mức 1).",
+        files: ["components/board/board_lcd.c", "docs/04-chay-va-go-loi.md"]
+      },
+      hwUsb: {
+        title: "USB Serial / JTAG tích hợp (COM3)",
+        badge: "VID 303A · PID 1001",
+        desc: "Dùng chung một cổng USB native cho cả nạp firmware, đọc log (readlog.py) và gỡ lỗi phần cứng qua OpenOCD/GDB (debug.ps1).",
+        files: ["tools/run.ps1", "tools/debug.ps1", "tools/readlog.py"]
+      }
+    };
+
+    const inspectorEl = document.getElementById("archInspector");
+    const svgNodes = document.querySelectorAll(".svg-node");
+
+    function renderInspector(key) {
+      const item = NODE_INFO[key];
+      if (!item) return;
+      inspectorEl.innerHTML = `
+        <span class="badge info" style="margin-bottom:8px;">${item.badge}</span>
+        <h3>${item.title}</h3>
+        <p style="font-size:14.5px; color:var(--muted); margin:0 0 12px;">${item.desc}</p>
+        <div style="font-size:13px;">
+          <strong>File liên quan:</strong>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            ${item.files.map(f => `<li><code>${f}</code></li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    svgNodes.forEach(node => {
+      const activate = () => {
+        svgNodes.forEach(n => n.classList.remove("selected"));
+        node.classList.add("selected");
+        renderInspector(node.dataset.node);
+      };
+      node.addEventListener("click", activate);
+      node.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+    renderInspector("app01");
+
+    /* =========================================================================
+       2. Tabs Switching & Scroll Spy
+       ========================================================================= */
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.setAttribute("aria-selected", "false"));
+        tabPanels.forEach(p => p.classList.remove("active"));
+        btn.setAttribute("aria-selected", "true");
+        const target = document.getElementById(btn.getAttribute("aria-controls"));
+        target.classList.add("active");
+        if (target.id === "tab-kalman") drawKalman();
+        if (target.id === "tab-fft") drawFFT();
+        if (target.id === "tab-dma") drawDMA();
+      });
+    });
+
+    const railLinks = document.querySelectorAll(".rail-link");
+    const sections = document.querySelectorAll(".section");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          railLinks.forEach(l => l.classList.toggle("active", l.getAttribute("href") === `#${entry.target.id}`));
+        }
+      });
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    sections.forEach(s => observer.observe(s));
+
+    /* =========================================================================
+       3. Lab Tab 1: Exact Moving Avg & Kalman 1D Simulation (02_temp_kalman)
+       ========================================================================= */
+    const kalCanvas = document.getElementById("kalmanCanvas");
+    const kalCtx = kalCanvas.getContext("2d");
+    const qrSlider = document.getElementById("qrSlider");
+    const maSlider = document.getElementById("maSlider");
+    const noiseSlider = document.getElementById("noiseSlider");
+
+    let noiseSeq = [];
+    function generateGaussianSeq(count) {
+      noiseSeq = new Float64Array(count);
+      for (let i = 0; i < count; i++) {
+        let u1 = 0, u2 = 0;
+        while (u1 === 0) u1 = Math.random();
+        u2 = Math.random();
+        noiseSeq[i] = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      }
+    }
+    generateGaussianSeq(2000);
+
+    function drawKalman() {
+      const qr = Math.pow(10, parseFloat(qrSlider.value));
+      const maSize = parseInt(maSlider.value, 10);
+      const noiseStd = parseFloat(noiseSlider.value);
+
+      document.getElementById("qrVal").textContent = qr.toFixed(qr < 0.01 ? 5 : 4);
+      document.getElementById("maVal").textContent = maSize;
+      document.getElementById("noiseVal").textContent = noiseStd.toFixed(2);
+
+      const N = 2000;
+      const STEP_AT = 1000;
+      const STEP_C = 5.0;
+      const r = noiseStd * noiseStd;
+      const q = qr * r;
+
+      // Moving avg state
+      const buf = new Array(maSize).fill(0);
+      let next = 0, count = 0;
+
+      // Kalman state
+      let x = 0, p = r, k = 0;
+
+      const rawArr = new Float64Array(N);
+      const avgArr = new Float64Array(N);
+      const kalArr = new Float64Array(N);
+
+      let rawErr2 = 0, avgErr2 = 0, kalErr2 = 0, steadyCnt = 0;
+      let avgRise = -1, kalRise = -1;
+
+      for (let i = 0; i < N; i++) {
+        const truth = i < STEP_AT ? 0.0 : STEP_C;
+        const z = truth + noiseStd * noiseSeq[i];
+
+        // Moving average matching filters.c
+        buf[next] = z;
+        if (count < maSize) count++;
+        next = (next + 1) % maSize;
+        let sum = 0;
+        for (let j = 0; j < count; j++) sum += buf[j];
+        const avgVal = sum / count;
+
+        // Kalman 1D matching filters.c
+        p += q;
+        k = p / (p + r);
+        x += k * (z - x);
+        p *= (1.0 - k);
+
+        rawArr[i] = z;
+        avgArr[i] = avgVal;
+        kalArr[i] = x;
+
+        const isSteady = (i >= 100 && i < STEP_AT) || i >= STEP_AT + 200;
+        if (isSteady) {
+          rawErr2 += (z - truth) ** 2;
+          avgErr2 += (avgVal - truth) ** 2;
+          kalErr2 += (x - truth) ** 2;
+          steadyCnt++;
+        }
+        if (i >= STEP_AT && avgRise < 0 && avgVal >= 0.63 * STEP_C) avgRise = i - STEP_AT + 1;
+        if (i >= STEP_AT && kalRise < 0 && x >= 0.63 * STEP_C) kalRise = i - STEP_AT + 1;
+      }
+
+      document.getElementById("mRawRmse").textContent = Math.sqrt(rawErr2 / steadyCnt).toFixed(3) + " °C";
+      document.getElementById("mAvgRmse").textContent = Math.sqrt(avgErr2 / steadyCnt).toFixed(3) + " °C";
+      document.getElementById("mKalRmse").textContent = Math.sqrt(kalErr2 / steadyCnt).toFixed(3) + " °C";
+      document.getElementById("mRise").textContent = `avg=${avgRise > 0 ? avgRise : ">1k"} | kal=${kalRise > 0 ? kalRise : ">1k"}`;
+      document.getElementById("mKSteady").textContent = k.toFixed(3);
+
+      // Draw zoomed window [960..1120]
+      const start = 960, end = 1120;
+      const w = kalCanvas.width, h = kalCanvas.height;
+      const pad = { l: 52, r: 20, t: 24, b: 32 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+      kalCtx.clearRect(0, 0, w, h);
+      const yMin = -2.0, yMax = 7.0;
+      const xPos = i => pad.l + ((i - start) / (end - start)) * pw;
+      const yPos = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+      // Grid
+      kalCtx.strokeStyle = "#e5ebf2";
+      kalCtx.lineWidth = 1;
+      kalCtx.font = "12px IBM Plex Mono, monospace";
+      kalCtx.fillStyle = "#516072";
+      for (let v = -1; v <= 6; v += 1) {
+        const y = yPos(v);
+        kalCtx.beginPath(); kalCtx.moveTo(pad.l, y); kalCtx.lineTo(w - pad.r, y); kalCtx.stroke();
+        kalCtx.fillText(v + "°", 14, y + 4);
+      }
+
+      // 63% target line
+      const y63 = yPos(0.63 * STEP_C);
+      kalCtx.setLineDash([4, 4]);
+      kalCtx.strokeStyle = "#0f766e";
+      kalCtx.beginPath(); kalCtx.moveTo(pad.l, y63); kalCtx.lineTo(w - pad.r, y63); kalCtx.stroke();
+      kalCtx.setLineDash([]);
+      kalCtx.fillStyle = "#0f766e";
+      kalCtx.fillText("63% (3.15°C)", w - 125, y63 - 6);
+
+      // Truth step
+      kalCtx.strokeStyle = "#94a3b8";
+      kalCtx.lineWidth = 1.5;
+      kalCtx.beginPath();
+      kalCtx.moveTo(xPos(start), yPos(0));
+      kalCtx.lineTo(xPos(STEP_AT), yPos(0));
+      kalCtx.lineTo(xPos(STEP_AT), yPos(STEP_C));
+      kalCtx.lineTo(xPos(end), yPos(STEP_C));
+      kalCtx.stroke();
+
+      // Raw dots/line
+      kalCtx.strokeStyle = "rgba(81, 96, 114, 0.42)";
+      kalCtx.lineWidth = 1.2;
+      kalCtx.beginPath();
+      for (let i = start; i <= end; i++) {
+        if (i === start) kalCtx.moveTo(xPos(i), yPos(rawArr[i]));
+        else kalCtx.lineTo(xPos(i), yPos(rawArr[i]));
+      }
+      kalCtx.stroke();
+
+      // Moving Average
+      kalCtx.strokeStyle = "#b45309";
+      kalCtx.lineWidth = 2.4;
+      kalCtx.beginPath();
+      for (let i = start; i <= end; i++) {
+        if (i === start) kalCtx.moveTo(xPos(i), yPos(avgArr[i]));
+        else kalCtx.lineTo(xPos(i), yPos(avgArr[i]));
+      }
+      kalCtx.stroke();
+
+      // Kalman
+      kalCtx.strokeStyle = "#1d4ed8";
+      kalCtx.lineWidth = 2.6;
+      kalCtx.beginPath();
+      for (let i = start; i <= end; i++) {
+        if (i === start) kalCtx.moveTo(xPos(i), yPos(kalArr[i]));
+        else kalCtx.lineTo(xPos(i), yPos(kalArr[i]));
+      }
+      kalCtx.stroke();
+
+      // Legend
+      const items = [
+        { label: "Thật", color: "#94a3b8" },
+        { label: "Thô (+nhiễu)", color: "rgba(81,96,114,0.6)" },
+        { label: `Moving Avg (${maSize})`, color: "#b45309" },
+        { label: "Kalman 1D", color: "#1d4ed8" }
+      ];
+      let lx = pad.l + 10;
+      items.forEach(it => {
+        kalCtx.fillStyle = it.color;
+        kalCtx.fillRect(lx, 8, 14, 4);
+        kalCtx.fillStyle = "#141c26";
+        kalCtx.fillText(it.label, lx + 20, 14);
+        lx += 145;
+      });
+      kalCtx.fillStyle = "#516072";
+      kalCtx.fillText("Mẫu 960..1120 (bước nhảy ở mẫu 1000)", pad.l, h - 8);
+    }
+
+    qrSlider.addEventListener("input", drawKalman);
+    maSlider.addEventListener("input", drawKalman);
+    noiseSlider.addEventListener("input", drawKalman);
+    document.getElementById("btnResetKalman").addEventListener("click", () => {
+      qrSlider.value = Math.log10(0.0157).toFixed(3);
+      maSlider.value = 16;
+      noiseSlider.value = 0.50;
+      drawKalman();
+    });
+    document.getElementById("btnReseedKalman").addEventListener("click", () => {
+      generateGaussianSeq(2000);
+      drawKalman();
+    });
+
+    /* =========================================================================
+       4. Lab Tab 2: Exact 1024-pt Radix-2 FFT Simulator (01_fft)
+       ========================================================================= */
+    const fftCanvas = document.getElementById("fftCanvas");
+    const fftCtx = fftCanvas.getContext("2d");
+    const freqSlider = document.getElementById("freqSlider");
+    const presetBtns = document.querySelectorAll("[data-freq]");
+    let useHann = true;
+    let useDbScale = true;
+
+    function computeFFT(re, im) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          [re[i], re[j]] = [re[j], re[i]];
+          [im[i], im[j]] = [im[j], im[i]];
+        }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = -2 * Math.PI / len;
+        const wlenRe = Math.cos(ang), wlenIm = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wRe = 1, wIm = 0;
+          for (let j = 0; j < len / 2; j++) {
+            const uRe = re[i + j], uIm = im[i + j];
+            const vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
+            const vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
+            re[i + j] = uRe + vRe;
+            im[i + j] = uIm + vIm;
+            re[i + j + len / 2] = uRe - vRe;
+            im[i + j + len / 2] = uIm - vIm;
+            const nextWRe = wRe * wlenRe - wIm * wlenIm;
+            wIm = wRe * wlenIm + wIm * wlenRe;
+            wRe = nextWRe;
+          }
+        }
+      }
+    }
+
+    function drawFFT() {
+      const f = parseFloat(freqSlider.value);
+      document.getElementById("freqVal").textContent = `${f.toFixed(0)} Hz`;
+      presetBtns.forEach(b => b.classList.toggle("active", parseFloat(b.dataset.freq) === f));
+
+      const N = 1024;
+      const FS = 16000.0;
+      const BIN_HZ = FS / N;
+      const re = new Float64Array(N);
+      const im = new Float64Array(N);
+
+      for (let i = 0; i < N; i++) {
+        const s = Math.sin(2 * Math.PI * f * i / FS);
+        const win = useHann ? 0.5 * (1 - Math.cos(2 * Math.PI * i / (N - 1))) : 1.0;
+        re[i] = s * win;
+      }
+      computeFFT(re, im);
+
+      const half = N / 2;
+      const power = new Float64Array(half);
+      let peakBin = 1, peakPower = -1;
+      for (let i = 1; i < half; i++) {
+        const p = re[i] * re[i] + im[i] * im[i];
+        power[i] = p;
+        if (p > peakPower) {
+          peakPower = p;
+          peakBin = i;
+        }
+      }
+
+      const peakHz = peakBin * BIN_HZ;
+      const isPass = Math.abs(peakHz - f) <= BIN_HZ;
+      document.getElementById("fPeakBin").textContent = `bin ${peakBin}`;
+      document.getElementById("fPeakHz").textContent = `${peakHz.toFixed(3)} Hz`;
+      const passEl = document.getElementById("fPass");
+      passEl.textContent = isPass ? "PASS (khớp mục tiêu)" : `FAIL (lệch ${Math.abs(peakHz - f).toFixed(1)} Hz)`;
+      passEl.style.color = isPass ? "var(--teal)" : "var(--crimson)";
+
+      // Render spectrum [0..8000 Hz]
+      const w = fftCanvas.width, h = fftCanvas.height;
+      const pad = { l: 52, r: 20, t: 24, b: 32 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      fftCtx.clearRect(0, 0, w, h);
+
+      fftCtx.strokeStyle = "#e5ebf2";
+      fftCtx.lineWidth = 1;
+      fftCtx.font = "12px IBM Plex Mono, monospace";
+      fftCtx.fillStyle = "#516072";
+
+      for (let hz = 0; hz <= 8000; hz += 1000) {
+        const x = pad.l + (hz / 8000) * pw;
+        fftCtx.beginPath(); fftCtx.moveTo(x, pad.t); fftCtx.lineTo(x, h - pad.b); fftCtx.stroke();
+        fftCtx.fillText(hz + "Hz", x - 16, h - 10);
+      }
+
+      const dbFloor = -80;
+      const valToY = p => {
+        if (useDbScale) {
+          const db = 10 * Math.log10(Math.max(p, 1e-12) / Math.max(peakPower, 1e-12));
+          const clamped = Math.max(dbFloor, Math.min(0, db));
+          return pad.t + (1 - (clamped - dbFloor) / (0 - dbFloor)) * ph;
+        }
+        return pad.t + (1 - p / Math.max(peakPower, 1e-12)) * ph;
+      };
+
+      // Horizontal dB / lin grid
+      const steps = useDbScale ? [-80, -60, -40, -20, 0] : [0, 0.25, 0.5, 0.75, 1];
+      steps.forEach(st => {
+        const y = useDbScale
+          ? pad.t + (1 - (st - dbFloor) / (-dbFloor)) * ph
+          : pad.t + (1 - st) * ph;
+        fftCtx.beginPath(); fftCtx.moveTo(pad.l, y); fftCtx.lineTo(w - pad.r, y); fftCtx.stroke();
+        fftCtx.fillText(useDbScale ? st + "dB" : (st * 100).toFixed(0) + "%", 6, y + 4);
+      });
+
+      // Target frequency line (if <= 8000 Hz)
+      if (f <= 8000) {
+        const tx = pad.l + (f / 8000) * pw;
+        fftCtx.setLineDash([4, 4]);
+        fftCtx.strokeStyle = "#0f766e";
+        fftCtx.beginPath(); fftCtx.moveTo(tx, pad.t); fftCtx.lineTo(tx, h - pad.b); fftCtx.stroke();
+        fftCtx.setLineDash([]);
+      }
+
+      // Spectrum curve
+      fftCtx.strokeStyle = isPass ? "#1d4ed8" : "#be123c";
+      fftCtx.lineWidth = 2;
+      fftCtx.beginPath();
+      for (let i = 1; i < half; i++) {
+        const x = pad.l + (i / half) * pw;
+        const y = valToY(power[i]);
+        if (i === 1) fftCtx.moveTo(x, y);
+        else fftCtx.lineTo(x, y);
+      }
+      fftCtx.stroke();
+
+      // Peak marker
+      const px = pad.l + (peakBin / half) * pw;
+      const py = valToY(peakPower);
+      fftCtx.fillStyle = isPass ? "#1d4ed8" : "#be123c";
+      fftCtx.beginPath(); fftCtx.arc(px, py, 4.5, 0, Math.PI * 2); fftCtx.fill();
+      fftCtx.fillText(`Đỉnh: bin ${peakBin} (${peakHz.toFixed(1)} Hz)`, Math.min(px + 10, w - 210), Math.max(py + 4, pad.t + 14));
+    }
+
+    freqSlider.addEventListener("input", drawFFT);
+    presetBtns.forEach(b => b.addEventListener("click", () => {
+      freqSlider.value = b.dataset.freq;
+      drawFFT();
+    }));
+    document.getElementById("btnHannToggle").addEventListener("click", e => {
+      useHann = !useHann;
+      e.target.textContent = useHann ? "Cửa sổ: Hann" : "Cửa sổ: Chữ nhật (không cửa sổ)";
+      e.target.classList.toggle("active", useHann);
+      drawFFT();
+    });
+    document.getElementById("btnScaleToggle").addEventListener("click", e => {
+      useDbScale = !useDbScale;
+      e.target.textContent = useDbScale ? "Thang: Năng lượng (dB)" : "Thang: Tuyến tính";
+      drawFFT();
+    });
+
+    /* =========================================================================
+       5. Lab Tab 3: Double-Buffer DMA Pipeline (04_sticker)
+       ========================================================================= */
+    const renderSlider = document.getElementById("renderSlider");
+    const spiSlider = document.getElementById("spiSlider");
+
+    function drawDMA() {
+      const cpuMs = parseInt(renderSlider.value, 10);
+      const spiMs = parseInt(spiSlider.value, 10);
+      document.getElementById("renderVal").textContent = cpuMs + " ms";
+      document.getElementById("spiVal").textContent = spiMs + " ms";
+
+      const seqPeriod = cpuMs + spiMs;
+      const seqFps = 1000 / seqPeriod;
+      const parPeriod = Math.max(cpuMs, spiMs);
+      const parFps = 1000 / parPeriod;
+      const bottleneck = spiMs >= cpuMs ? "SPI DMA" : "CPU render";
+
+      document.getElementById("seqInfo").textContent = `${seqPeriod} ms / khung -> ${seqFps.toFixed(1)} FPS`;
+      document.getElementById("parInfo").textContent = `${parPeriod} ms / khung -> ${parFps.toFixed(1)} FPS (Nút cổ chai: ${bottleneck})`;
+
+      const windowMs = 240; // Visualize 240 ms timeline
+      const trackSeq = document.getElementById("trackSeq");
+      const trackPar = document.getElementById("trackPar");
+      trackSeq.innerHTML = "";
+      trackPar.innerHTML = "";
+
+      // Sequential: render F1, send F1, render F2, send F2...
+      let t = 0, idx = 1;
+      while (t < windowMs) {
+        const cpuEnd = Math.min(t + cpuMs, windowMs);
+        const cpuEl = document.createElement("div");
+        cpuEl.className = "bar-seg bar-cpu";
+        cpuEl.style.left = (t / windowMs * 100) + "%";
+        cpuEl.style.width = ((cpuEnd - t) / windowMs * 100) + "%";
+        cpuEl.textContent = `Vẽ #${idx}`;
+        trackSeq.appendChild(cpuEl);
+        t += cpuMs;
+        if (t >= windowMs) break;
+
+        const spiEnd = Math.min(t + spiMs, windowMs);
+        const spiEl = document.createElement("div");
+        spiEl.className = "bar-seg bar-dma";
+        spiEl.style.left = (t / windowMs * 100) + "%";
+        spiEl.style.width = ((spiEnd - t) / windowMs * 100) + "%";
+        spiEl.textContent = `DMA #${idx}`;
+        trackSeq.appendChild(spiEl);
+        t += spiMs;
+        idx++;
+      }
+
+      // Parallel double-buffer: CPU F1 at 0, then at cpuMs -> DMA F1 + CPU F2 concurrently
+      // Frame 1 render
+      const f1CpuEnd = Math.min(cpuMs, windowMs);
+      const f1El = document.createElement("div");
+      f1El.className = "bar-seg bar-cpu";
+      f1El.style.left = "0%";
+      f1El.style.width = (f1CpuEnd / windowMs * 100) + "%";
+      f1El.textContent = "Vẽ #1";
+      trackPar.appendChild(f1El);
+
+      let slotStart = cpuMs;
+      let fIdx = 2;
+      while (slotStart < windowMs) {
+        const dmaEnd = Math.min(slotStart + spiMs, windowMs);
+        const dEl = document.createElement("div");
+        dEl.className = "bar-seg bar-dma";
+        dEl.style.left = (slotStart / windowMs * 100) + "%";
+        dEl.style.width = ((dmaEnd - slotStart) / windowMs * 100) + "%";
+        dEl.textContent = `DMA #${fIdx - 1}`;
+        trackPar.appendChild(dEl);
+
+        const cEnd = Math.min(slotStart + cpuMs, windowMs);
+        const cEl = document.createElement("div");
+        cEl.className = "bar-seg bar-cpu";
+        cEl.style.left = (slotStart / windowMs * 100) + "%";
+        cEl.style.width = ((cEnd - slotStart) / windowMs * 100) + "%";
+        cEl.textContent = `Vẽ #${fIdx}`;
+        trackPar.appendChild(cEl);
+
+        slotStart += parPeriod;
+        fIdx++;
+      }
+    }
+
+    renderSlider.addEventListener("input", drawDMA);
+    spiSlider.addEventListener("input", drawDMA);
+    document.getElementById("btnResetDma").addEventListener("click", () => {
+      renderSlider.value = 37;
+      spiSlider.value = 46;
+      drawDMA();
+    });
+
+    /* =========================================================================
+       6. Copy buttons & Persistent Roadmap Checkboxes
+       ========================================================================= */
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const old = btn.textContent;
+          btn.textContent = "Đã chép";
+          setTimeout(() => btn.textContent = old, 1200);
+        } catch {
+          btn.textContent = "Chọn tay để chép";
+        }
+      });
+    });
+
+    const STORAGE_KEY = "esp32s3_dsp_roadmap_v1";
+    const checkboxes = document.querySelectorAll('#roadmapList input[type="checkbox"]');
+    const progressEl = document.getElementById("progressSummary");
+
+    function updateProgress() {
+      const state = {};
+      let done = 0;
+      checkboxes.forEach(cb => {
+        state[cb.dataset.step] = cb.checked;
+        if (cb.checked) done++;
+      });
+      progressEl.textContent = `${done} / ${checkboxes.length} bước hoàn thành`;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      checkboxes.forEach(cb => {
+        if (saved[cb.dataset.step]) cb.checked = true;
+      });
+    } catch {}
+    updateProgress();
+    checkboxes.forEach(cb => cb.addEventListener("change", updateProgress));
+
+    // Initial render for default tab
+    drawKalman();
+  </script>
+</body>
+</html>
